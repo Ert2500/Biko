@@ -712,10 +712,6 @@ nav.mobile-nav.open {
   cursor: not-allowed;
 }
 
-.upload-form textarea {
-  resize: none;
-}
-
 .alert-error {
   margin-top: 16px;
   background: rgba(224, 111, 114, 0.12);
@@ -1305,6 +1301,17 @@ form.auth-form {
 
 .auth-form input:focus {
   box-shadow: 0 0 0 2px var(--coral);
+}
+
+.auth-form .doc-photo-field {
+  background: rgba(209, 203, 192, 0.45);
+  border-radius: 1rem;
+  padding: 16px 20px;
+  justify-content: flex-start;
+}
+
+.auth-form .doc-photo-field.has-file {
+  color: var(--coral);
 }
 
 .btn-submit {

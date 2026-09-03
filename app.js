@@ -134,7 +134,7 @@ const cidadeSelect = document.getElementById('cidade');
 async function carregarEstados() {
   try {
     const res = await fetch(`${IBGE_BASE}/estados?orderBy=nome`);
-    const estados = await res.json();
+    const estados = await res.json(); // [{ id, sigla, nome, regiao: {...} }, ...]
     estados.forEach((uf) => {
       const opt = document.createElement('option');
       opt.value = uf.sigla;
@@ -142,6 +142,7 @@ async function carregarEstados() {
       estadoSelect.appendChild(opt);
     });
   } catch (err) {
+    // Sem internet ou API do IBGE fora do ar — não trava o resto do formulário.
     const opt = document.createElement('option');
     opt.textContent = 'Não foi possível carregar os estados';
     opt.disabled = true;
@@ -154,7 +155,7 @@ async function carregarCidades(uf) {
   cidadeSelect.innerHTML = '<option value="">Carregando cidades...</option>';
   try {
     const res = await fetch(`${IBGE_BASE}/estados/${uf}/municipios`);
-    const cidades = await res.json();
+    const cidades = await res.json(); // [{ id, nome, ... }, ...]
     cidadeSelect.innerHTML = '<option value="">Cidade</option>';
     cidades.forEach((cidade) => {
       const opt = document.createElement('option');
@@ -178,6 +179,9 @@ estadoSelect.addEventListener('change', () => {
 });
 
 carregarEstados();
+const btnPublicarServico = document.getElementById('btn-publicar-servico');
+const btnPublicarLabel = document.getElementById('btn-publicar-label');
+
 function showUploadError(message) {
   uploadErrorBox.textContent = message;
   uploadErrorBox.style.display = 'block';
@@ -396,6 +400,17 @@ document.getElementById('btn-switch-to-signup').addEventListener('click', () => 
 document.getElementById('btn-back-to-login').addEventListener('click', () => switchAuthMode('login'));
 document.querySelectorAll('.choice-btn').forEach((btn) => btn.addEventListener('click', () => { state.authRole = btn.dataset.role; renderAuth(); }));
 
+// Mostra o nome do arquivo escolhido no campo "Adicionar foto do documento"
+const docPhotoInput = document.querySelector('input[name="foto_documento"]');
+const docPhotoLabel = document.querySelector('[data-doc-photo-label]');
+if (docPhotoInput) {
+  docPhotoInput.addEventListener('change', () => {
+    const file = docPhotoInput.files[0];
+    docPhotoLabel.textContent = file ? file.name : 'Adicionar foto do documento';
+    docPhotoInput.closest('.doc-photo-field').classList.toggle('has-file', Boolean(file));
+  });
+}
+
 document.querySelectorAll('#auth-modal [data-auth-form]').forEach((form) => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -417,13 +432,15 @@ document.querySelectorAll('#auth-modal [data-auth-form]').forEach((form) => {
           body: JSON.stringify({ email, password }),
         });
       } else {
-        const name = form.querySelector('[name="name"]').value;
-        const email = form.querySelector('[name="email"]').value;
-        const password = form.querySelector('[name="password"]').value;
+        // FormData em vez de JSON: agora o cadastro carrega um arquivo
+        // (a foto do documento), então precisa ser multipart/form-data.
+        // Não definimos o header Content-Type manualmente — o navegador
+        // gera o "boundary" correto sozinho quando o body é um FormData.
+        const fd = new FormData(form);
+        fd.append('role', state.authRole);
         res = await fetch(`${API_BASE}/api/auth/register`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password, role: state.authRole }),
+          body: fd,
         });
       }
 
@@ -433,6 +450,10 @@ document.querySelectorAll('#auth-modal [data-auth-form]').forEach((form) => {
       setSession(body.token, body.user);
       if (kind === 'signup') alert(`Conta criada com sucesso! Bem-vindo à BIKO, ${body.user.name.split(' ')[0]}.`);
       form.reset();
+      if (docPhotoLabel) {
+        docPhotoLabel.textContent = 'Adicionar foto do documento';
+        docPhotoInput.closest('.doc-photo-field').classList.remove('has-file');
+      }
       closeAuthModal();
 
       // Se o login foi provocado por uma tentativa de abrir o Upload,
