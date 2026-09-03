@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head> <!-- Aqui, estamos descrevendo o cabeçalho do código apenas.-->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIKO</title> <!-- Declaramos título -->
+  <meta name="description" content="BIKO - seu problema encontra quem resolve.">
+  <!-- Declaramos meta description - facilita nas buscas na WEB-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Este bloco declarou a fonte que vamos utilizar em nosso site - "Poppins" - e já definiu que o restante style será buscado no arquivo CSS "styles". -->
+</head>
+
+<body>
+
+  <!-- ============================= HEADER ============================= -->
+  <header class="biko-header">
+    <div class="header-inner">
+      <button class="logo" id="logo-btn">
+        <svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Aqui, a tag svg descreve o HEADER que temos no site (botoes de página inicial, upload, feed e histórico.)-->
+          <path d="M70 40 Q55 10 40 25 Q60 30 65 55 Z" fill="#2F5FA8" />
+          <!-- PATH é elemento dentro de svg, funciona como uma espécie de "caneta mágica" que descreve o que tem que aparecer na tela, por iosso sao coordendas -->
+          <path d="M88 34 Q78 4 63 14 Q80 24 80 48 Z" fill="#2F5FA8" />
+          <ellipse cx="140" cy="200" rx="90" ry="100" fill="#16305C" />
+          <!-- Ellipse indica que é uma elipse, ou seja, parecida com um círculo mas nao totalmente arredondada. Assim, declaramos o espaço que quieremos nossa elipse utilizando cx, cy, etc, criando entao "pontos em um gráfico". -->
+          <path d="M90 220 Q140 300 190 220 Q160 262 120 262 Q95 248 90 220Z" fill="#F4801E" />
+          <path d="M90 160 Q58 205 80 262 Q122 250 132 198 Q122 168 90 160Z" fill="#0F2547" />
+          <circle cx="110" cy="110" r="70" fill="#16305C" />
+          <!-- Parecido com a elipse, o círculo também precisa de coordendas para aparecer na tela, que depois serao pintadas pelo PATH -->
+          <ellipse cx="130" cy="115" rx="45" ry="40" fill="#FBF8F2" />
+          <circle cx="138" cy="100" r="8" fill="#16305C" />
+          <circle cx="140" cy="98" r="2.5" fill="#fff" />
+          <path d="M165 105 Q290 88 292 130 Q220 152 165 140 Z" fill="#F4801E" />
+          <path d="M180 116 Q262 108 282 128" stroke="#F7A257" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M170 138 Q240 150 272 135 Q220 162 170 150 Z" fill="#16305C" />
+          <rect x="120" y="288" width="12" height="28" rx="5" fill="#16305C" />
+          <rect x="162" y="288" width="12" height="28" rx="5" fill="#16305C" />
+          <ellipse cx="122" cy="318" rx="15" ry="7" fill="#F4801E" />
+          <ellipse cx="167" cy="318" rx="15" ry="7" fill="#F4801E" />
+        </svg>
+        BIKO<span class="dot">.</span>
+        <!-- Aqui, finalizamos o header e já incluímos a logo e nome no canto superior esquerdo -->
+      </button>
+
+      <nav class="desktop-nav" id="desktop-nav">
+        <button class="tab-btn active" data-tab="Página Inicial">Página Inicial</button>
+        <!-- Botao de página inicial -->
+        <button class="tab-btn" data-tab="Upload">Upload</button> <!-- Botao de Upload -->
+        <button class="tab-btn" data-tab="Feed">Feed</button> <!-- Botao de Feed local -->
+        <button class="tab-btn" data-tab="Histórico">Histórico</button> <!-- Botao de Histórico -->
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn-entrar" id="btn-entrar">Entrar</button> <!-- Botao de entrar -->
+        <button class="btn-menu" id="btn-menu" aria-label="Abrir menu">
+          <svg id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <!-- Line indica que é linha, assim necessita de pontos no grid imaginário para que funcione. Declaranmos esses pontos para que o botao apareca no lugar desejado da tela. -->
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <!-- Acabamos de descrever o botao de login e cadastro - tudo front-end que está mostrando o estilo, cor e tamanho do pop-up depois de clicar no botao.-->
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav">
+      <!-- Navegaçao mobile - o site nao desformata quando acessado em telas menores do que a de um desktop.-->
+      <button class="mobile-tab-btn" data-tab="Página Inicial">Página Inicial</button>
+      <button class="mobile-tab-btn" data-tab="Upload">Upload</button>
+      <button class="mobile-tab-btn" data-tab="Feed">Feed</button>
+      <button class="mobile-tab-btn" data-tab="Histórico">Histórico</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =========================== VIEW: INICIAL ========================== -->
+    <div id="view-inicial">
+      <section class="hero">
+        <!-- Declaracao de uma seçao, a qual sera a view inical que temos quando entramos no site -->
+        <div class="hero-blur"></div>
+        <div class="hero-grid">
+          <div class="hero-text">
+            <span class="eyebrow">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"></path>
+              </svg>
+              Serviço certo, sem enrolação
+            </span>
+            <!-- Tags e svg para botao que fica logo acima do titulo do site -->
+            <h1 class="hero-title">Seu <span class="accent">problema</span> encontra quem <span
+                class="accent">resolve.</span></h1>
+            <!-- Catchphrase da marca - "accent" está mudando a cor do texto para ênfase (busca de styles.css)-->
+            <p class="hero-subtitle">Encontre eletricistas, pedreiros e outros profissionais disponíveis para o serviço
+              que você precisa.</p>
+            <!-- Subtítulo logo abaixo da catchphrase (tag 'p' indica que é um parágrafo, apenas muda o tamanho do texto e mostra que é parágrafo) -->
+            <button class="hero-cta" id="btn-publicar">
+              Publicar um serviço
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <!-- Line indica que é linha, assim necessita de pontos no grid imaginário para que funcione. Declaranmos esses pontos para que o botao apareca no lugar desejado da tela. -->
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </button>
+            <!-- Botao funcional que leva para a aba de upload )svg serve para "pintar" o botao, colocando todas as susas características -->
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-visual-inner">
+              <!-- Tucano da BIKO (mascote da marca) -->
+              <svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" aria-label="Mascote tucano da BIKO">
+                <path d="M70 40 Q55 10 40 25 Q60 30 65 55 Z" fill="#2F5FA8" />
+                <path d="M88 34 Q78 4 63 14 Q80 24 80 48 Z" fill="#2F5FA8" />
+                <ellipse cx="140" cy="200" rx="90" ry="100" fill="#16305C" />
+                <path d="M90 220 Q140 300 190 220 Q160 262 120 262 Q95 248 90 220Z" fill="#F4801E" />
+                <path d="M90 160 Q58 205 80 262 Q122 250 132 198 Q122 168 90 160Z" fill="#0F2547" />
+                <circle cx="110" cy="110" r="70" fill="#16305C" />
+                <ellipse cx="130" cy="115" rx="45" ry="40" fill="#FBF8F2" />
+                <circle cx="138" cy="100" r="8" fill="#16305C" />
+                <circle cx="140" cy="98" r="2.5" fill="#fff" />
+                <path d="M165 105 Q290 88 292 130 Q220 152 165 140 Z" fill="#F4801E" />
+                <path d="M180 116 Q262 108 282 128" stroke="#F7A257" stroke-width="6" fill="none"
+                  stroke-linecap="round" />
+                <path d="M170 138 Q240 150 272 135 Q220 162 170 150 Z" fill="#16305C" />
+                <rect x="120" y="288" width="12" height="28" rx="5" fill="#16305C" />
+                <rect x="162" y="288" width="12" height="28" rx="5" fill="#16305C" />
+                <ellipse cx="122" cy="318" rx="15" ry="7" fill="#F4801E" />
+                <ellipse cx="167" cy="318" rx="15" ry="7" fill="#F4801E" />
+              </svg>
+              <div class="hero-tagline">Conecta quem precisa, <span class="accent">com quem resolve.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how">
+        <div class="how-inner">
+          <p class="section-eyebrow">Como funciona</p>
+          <h2 class="how-title">Contratar é simples assim:</h2>
+          <div class="steps-grid" id="steps-grid">
+            <div class="step-card" style="transition-delay: 0ms;">
+              <span class="step-number">1</span>
+              <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg></span>
+              <h3 class="step-title">Upload de serviço</h3>
+              <p class="step-text">Descreva o que precisa, adicione fotos e publique em segundos.</p>
+            </div>
+            <div class="step-card" style="transition-delay: 100ms;">
+              <span class="step-number">2</span>
+              <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                  </path>
+                </svg></span>
+              <h3 class="step-title">Receba orçamentos</h3>
+              <p class="step-text">Os biqueiros da região enviam propostas direto para você comparar.</p>
+            </div>
+            <div class="step-card" style="transition-delay: 200ms;">
+              <span class="step-number">3</span>
+              <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
+                  <path d="m9 11 3 3L22 4"></path>
+                </svg></span>
+              <h3 class="step-title">Escolha a melhor opção</h3>
+              <p class="step-text">Compare preços e avaliações e feche com quem mais combina.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="testimonials">
+        <div class="testimonials-inner">
+          <p class="section-eyebrow">Quem já usou</p>
+          <h2 class="testimonials-title">O que dizem sobre a BIKO</h2>
+          <div class="testimonials-grid" id="testimonials-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================== VIEW: WORKSPACE ========================== -->
+    <section class="workspace" id="view-workspace" style="display:none;">
+      <div class="workspace-inner">
+
+        <!-- Upload -->
+        <div data-panel="upload">
+          <div data-view="form" class="active">
+            <form class="upload-form" id="upload-form">
+              <p class="section-eyebrow">Novo pedido</p>
+              <h2 class="how-title" style="font-size:1.875rem;">O que precisa ser feito?</h2>
+              <div class="form-fields">
+                <input type="text" id="titulo" name="titulo" required
+                  placeholder="Título do serviço (ex: cano estourado, fusível queimado, ...)" />
+                <select id="categoria" name="categoria">
+                  <option>Eletricista</option>
+                  <option>Pedreiro</option>
+                  <option>Encanador</option>
+                  <option>Outro serviço</option>
+                </select>
+                <div class="location-row">
+                  <select id="estado" name="estado" required>
+                    <option value="">Estado</option>
+                  </select>
+                  <select id="cidade" name="cidade" required disabled>
+                    <option value="">Cidade</option>
+                  </select>
+                </div>
+                <textarea id="detalhes" name="detalhes" required rows="4"
+                  placeholder="Conte os detalhes do serviço..."></textarea>
+                <textarea id="detalhes" name="detalhes" required rows="4"
+                  placeholder="Conte os detalhes do seu problema..."></textarea>
+              </div>
+              <div class="alert-error" id="upload-error" style="display:none;"></div>
+              <div class="form-actions">
+                <label class="add-photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                      d="M18 22H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.93a2 2 0 0 0 1.66-.9l.82-1.2a2 2 0 0 1 1.66-.9h3.86a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3">
+                    </path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                    <path d="M16 19h6"></path>
+                    <path d="M19 16v6"></path>
+                  </svg>
+                  <span id="add-photo-label">Adicionar foto</span>
+                  <input type="file" id="foto" name="foto" accept="image/*" />
+                </label>
+                <button type="submit" class="btn-publicar" id="btn-publicar-servico">
+                  <span id="btn-publicar-label">Publicar</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    <path d="M22 2 11 13"></path>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+          <div data-view="success">
+            <div class="success-panel">
+              <span class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg></span>
+              <h2 class="success-title">Pedido publicado!</h2>
+              <p class="success-text">Os biqueiros próximos já podem visualizar seu serviço.</p>
+              <button class="btn-outro" id="btn-outro">Publicar outro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feed -->
+        <div data-panel="feed">
+          <p class="section-eyebrow">Feed local</p>
+          <h2 class="how-title" style="font-size:1.875rem;margin-bottom:32px;">Biqueiros por perto</h2>
+          <div class="loading-wrap" id="loading-wrap">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="cards-grid" id="cards-grid" style="display:none;"></div>
+        </div>
+
+        <!-- Histórico -->
+        <div data-panel="historico">
+          <div class="history-wrap">
+            <p class="section-eyebrow">Seus serviços</p>
+            <h2 class="how-title" style="font-size:1.875rem;">Histórico</h2>
+            <div class="history-list" id="history-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="biko-footer">BIKO — trabalho que conecta pessoas.</footer>
+
+  <!-- ============================ AUTH MODAL ============================ -->
+  <div class="overlay" id="auth-overlay">
+    <div class="modal" id="auth-modal">
+      <button class="btn-close" id="auth-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab" data-mode="login">Login</button>
+        <button class="mode-tab" data-mode="signup">Cadastre-se</button>
+      </div>
+
+      <div class="alert-error" id="auth-error" style="display:none;"></div>
+
+      <div data-content="login">
+        <form class="auth-form" data-auth-form="login">
+          <div class="form-heading">
+            <h2>Que bom ter você de volta</h2>
+            <p>Entre para continuar seu corre.</p>
+          </div>
+          <input required type="email" name="email" placeholder="E-mail" />
+          <input required type="password" name="password" placeholder="Senha" />
+          <button type="submit" class="btn-submit">Entrar</button>
+          <button type="button" class="switch-to-signup" id="btn-switch-to-signup">Ainda não tem conta?
+            <span>Cadastre-se</span></button>
+        </form>
+      </div>
+
+      <div data-content="signup-choice">
+        <button class="back-btn" id="btn-back-to-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>Voltar</button>
+        <h2 class="choice-title">Como você quer usar a BIKO?</h2>
+        <div class="choice-list">
+          <button class="choice-btn" data-role="usuario">
+            <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="5"></circle>
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+              </svg></span>
+            <span><strong class="choice-title-sm">Usuário</strong><small class="choice-text">Quero contratar um
+                serviço</small></span>
+          </button>
+          <button class="choice-btn" data-role="biqueiro">
+            <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"></path>
+                <path d="M10 10V8a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v2"></path>
+                <path d="M4 15v-3a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v3"></path>
+              </svg></span>
+            <span><strong class="choice-title-sm">Biqueiro</strong><small class="choice-text">Quero oferecer meu
+                trabalho</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div data-content="signup-form">
+        <form class="auth-form" data-auth-form="signup">
+          <div class="form-heading">
+            <h2 id="signup-heading">Cadastro</h2>
+            <p>Comece agora, é rápido e simples.</p>
+          </div>
+          <input required type="text" name="name" placeholder="Nome completo" />
+          <input required type="email" name="email" placeholder="E-mail" />
+          <input required type="password" name="password" placeholder="Senha" />
+          <button type="submit" class="btn-submit">Criar minha conta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== BIQUEIRO PROFILE MODAL ===================== -->
+  <div class="overlay" id="profile-overlay">
+    <div class="modal modal-lg" id="profile-modal">
+      <button class="btn-close" id="profile-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="profile-header">
+        <div class="profile-avatar" id="profile-avatar">🛠</div>
+        <div>
+          <h2 class="profile-name" id="profile-name"></h2>
+          <div class="profile-meta">
+            <span id="profile-profissao"></span>
+            <span class="badge" id="profile-experiencia"></span>
+            <span class="rating"><svg viewBox="0 0 24 24" stroke="none">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                </polygon>
+              </svg><span id="profile-media"></span></span>
+          </div>
+        </div>
+      </div>
+      <p class="profile-bio" id="profile-bio" style="display:none;"></p>
+      <div class="skills-block" id="skills-block" style="display:none;">
+        <p class="section-label">Habilidades</p>
+        <div class="skills-list" id="skills-list"></div>
+      </div>
+      <div class="portfolio-block" id="portfolio-block" style="display:none;">
+        <p class="section-label">Portfólio</p>
+        <div class="portfolio-grid" id="portfolio-grid"></div>
+      </div>
+      <div class="reviews-block" id="reviews-block" style="display:none;">
+        <p class="section-label">Avaliações dos clientes</p>
+        <div class="reviews-list" id="reviews-list"></div>
+      </div>
+      <button class="btn-solicitar">Solicitar serviço</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+
+</html>
