@@ -1,0 +1,25 @@
+<!--
+  icones/favicon.svg — a "logo" que aparece na aba do navegador, ao lado do nome BIKO.
+  É um recorte da cabeça e do bico do mascote (o corpo inteiro ficaria
+  pequeno demais em 16x16 pixels). As formas são as mesmas do tucano de
+  componentes/header-navegacao.html; o viewBox "116 6 184 184" funciona
+  como uma moldura que mostra só essa parte do desenho original.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 14 200 200">
+  <!-- clipPath = "molde de recorte": nada aparece fora deste quadrado arredondado -->
+  <defs>
+    <clipPath id="moldura"><rect x="100" y="14" width="200" height="200" rx="44" /></clipPath>
+  </defs>
+  <g clip-path="url(#moldura)">
+    <rect x="100" y="14" width="200" height="200" rx="44" fill="#E8EEDC" /> <!-- fundo verde-sálvia arredondado (aparece bem em abas claras e escuras) -->
+  <circle cx="162" cy="96" r="42" fill="#16305C" /> <!-- cabeça -->
+  <path d="M190 104 Q198 140 178 168 Q160 182 140 170 Q156 150 150 118 Q164 108 190 104 Z" fill="#FBF8F2" /> <!-- papo claro -->
+  <ellipse cx="180" cy="84" rx="15" ry="14" fill="#F4801E" /> <!-- pele laranja do olho -->
+  <circle cx="180" cy="84" r="9.5" fill="#2F5FA8" /> <!-- anel azul do olho -->
+  <circle cx="180" cy="84" r="4.5" fill="#0F2547" /> <!-- pupila -->
+  <path d="M190 64 Q250 50 288 88 Q296 100 288 110 Q240 96 194 102 Z" fill="#F4801E" /> <!-- bico (cima) -->
+  <path d="M194 102 Q240 96 288 110 Q262 126 196 118 Z" fill="#F7A257" /> <!-- bico (baixo) -->
+  <path d="M270 80 Q290 88 292 102 Q290 112 284 114 Q278 104 266 102 Z" fill="#0F2547" /> <!-- ponta escura do bico -->
+  <path d="M186 64 Q192 60 197 64 L198 118 Q192 121 188 116 Z" fill="#0F2547" /> <!-- faixa escura na base do bico -->
+  </g>
+</svg>

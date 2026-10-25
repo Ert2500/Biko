@@ -1,0 +1,87 @@
+<!-- =========================== HERO (destaque da Página Inicial) ========================== -->
+<!--
+  componentes/inicio-hero.html
+  Primeira coisa que a pessoa vê: frase da marca, subtítulo, botão
+  "Publicar um serviço" e o mascote tucano pousado num galho, tudo em cima
+  de um fundo de floresta desfocada que ocupa a seção inteira.
+  Estilos: css/inicio.css | Comportamento: js/inicio.js
+-->
+<section class="hero">
+  <!-- Declaracao de uma seçao, a qual sera a view inical que temos quando entramos no site -->
+  <!-- Fundo de floresta (decorativo): folhagem verde desfocada com folhas laranja e vermelhas,
+       inspirada na foto do tucano-toco. É todo feito em CSS (css/inicio.css), sem imagem para baixar.
+       Ele substitui a antiga mancha colorida (.hero-blur) e o card bege que ficava atrás do tucano. -->
+  <div class="hero-floresta" aria-hidden="true"></div>
+  <div class="hero-grid"> <!-- grade: texto à esquerda, mascote à direita (em telas largas) -->
+    <div class="hero-text">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+          <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"></path> <!-- ícone de raio -->
+        </svg>
+        Serviço certo, sem enrolação
+      </span>
+      <!-- Tags e svg para botao que fica logo acima do titulo do site -->
+      <h1 class="hero-title">Seu <span class="accent">problema</span> encontra quem <span
+          class="accent">resolve.</span></h1>
+      <!-- Catchphrase da marca - "accent" está mudando a cor do texto para ênfase (busca de css/inicio.css)-->
+      <p class="hero-subtitle">Encontre eletricistas, pedreiros e outros profissionais disponíveis para o serviço
+        que você precisa.</p>
+      <!-- Subtítulo logo abaixo da catchphrase (tag 'p' indica que é um parágrafo, apenas muda o tamanho do texto e mostra que é parágrafo) -->
+      <button type="button" class="hero-cta" id="btn-publicar">
+        Publicar um serviço
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7"></line>
+          <!-- Line indica que é linha, assim necessita de pontos no grid imaginário para que funcione. Declaranmos esses pontos para que o botao apareca no lugar desejado da tela. -->
+          <polyline points="7 7 17 7 17 17"></polyline> <!-- polyline = várias linhas ligadas (a "ponta" da seta) -->
+        </svg>
+      </button>
+      <!-- Botao funcional que leva para a aba de upload )svg serve para "pintar" o botao, colocando todas as susas características -->
+      <!-- (Se a pessoa não estiver logada, o JS abre o login antes de levar ao Upload) -->
+    </div>
+
+    <div class="hero-visual">
+      <!-- Tronco verde de palmeira atrás do tucano (como o da foto) -->
+      <div class="hero-tronco" aria-hidden="true"></div>
+      <div class="hero-visual-inner">
+        <!-- Tucano da BIKO (mascote da marca) -->
+        <!-- role="img" + aria-label: leitores de tela anunciam o desenho como uma imagem com essa descrição -->
+        <svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mascote tucano da BIKO">
+          <path d="M84 246 L106 262 L60 318 L46 310 Z" fill="#0F2547" />
+          <ellipse cx="130" cy="185" rx="56" ry="88" transform="rotate(25 130 185)" fill="#16305C" />
+          <ellipse cx="97" cy="252" rx="13" ry="8" transform="rotate(-50 97 252)" fill="#FBF8F2" />
+          <ellipse cx="110" cy="262" rx="11" ry="7" transform="rotate(-50 110 262)" fill="#F4801E" />
+          <ellipse cx="116" cy="196" rx="34" ry="66" transform="rotate(25 116 196)" fill="#0F2547" />
+          <circle cx="162" cy="96" r="42" fill="#16305C" />
+          <path d="M190 104 Q198 140 178 168 Q160 182 140 170 Q156 150 150 118 Q164 108 190 104 Z" fill="#FBF8F2" />
+          <ellipse cx="180" cy="84" rx="15" ry="14" fill="#F4801E" />
+          <circle cx="180" cy="84" r="9.5" fill="#2F5FA8" />
+          <circle cx="180" cy="84" r="4.5" fill="#0F2547" />
+          <circle cx="182" cy="82" r="1.6" fill="#fff" />
+          <path d="M190 64 Q250 50 288 88 Q296 100 288 110 Q240 96 194 102 Z" fill="#F4801E" />
+          <path d="M194 102 Q240 96 288 110 Q262 126 196 118 Z" fill="#F7A257" />
+          <path d="M202 70 Q246 60 276 82" stroke="#F7A257" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M270 80 Q290 88 292 102 Q290 112 284 114 Q278 104 266 102 Z" fill="#0F2547" />
+          <path d="M186 64 Q192 60 197 64 L198 118 Q192 121 188 116 Z" fill="#0F2547" />
+          <rect x="128" y="250" width="9" height="34" rx="4" fill="#16305C" />
+          <rect x="147" y="244" width="9" height="36" rx="4" fill="#16305C" />
+          <!-- Galho onde o tucano está pousado: desenhado DEPOIS das pernas e ANTES dos pés,
+               para os pés ficarem por cima dele (parecendo que estão segurando o galho) -->
+          <path d="M6 302 Q150 278 298 288" stroke="#5B4026" stroke-width="11" fill="none" stroke-linecap="round" />
+          <path d="M60 296 Q48 310 40 320 M210 284 Q222 300 236 312 M120 290 Q114 306 108 318" stroke="#5B4026"
+            stroke-width="3" fill="none" stroke-linecap="round" /> <!-- raminhos finos pendurados -->
+          <circle cx="40" cy="318" r="4" fill="#2E4A1F" /> <!-- frutinhas (como os cachos de açaí da foto) -->
+          <circle cx="108" cy="316" r="4" fill="#2E4A1F" />
+          <circle cx="236" cy="311" r="4" fill="#2E4A1F" />
+          <circle cx="229" cy="303" r="3.5" fill="#3F6A33" />
+          <circle cx="53" cy="308" r="3.5" fill="#3F6A33" />
+          <ellipse cx="132" cy="286" rx="13" ry="6" fill="#2F5FA8" />
+          <ellipse cx="152" cy="282" rx="13" ry="6" fill="#2F5FA8" />
+          <!-- (Mesmo desenho da logo do header, só que maior — as explicações de cada forma estão em componentes/header-navegacao.html) -->
+        </svg>
+        <div class="hero-tagline">Conecta quem precisa, <span class="accent">com quem resolve.</span></div>
+        <!-- Faixa clara com o slogan, logo abaixo do tucano -->
+      </div>
+    </div>
+  </div>
+</section>

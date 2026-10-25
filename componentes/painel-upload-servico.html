@@ -1,0 +1,96 @@
+<!-- =========================== PAINEL: UPLOAD DE SERVIÇO ========================== -->
+<!--
+  componentes/painel-upload-servico.html
+  Aba "Upload": formulário para publicar um novo pedido de serviço
+  (título, categoria, estado/cidade, detalhes e foto) + tela de sucesso.
+  Só pode ser aberta por quem está logado.
+  Estilos: css/painel-upload.css | Comportamento: js/painel-upload.js
+  API usada: POST /api/services
+-->
+<div data-panel="upload">
+  <!-- data-view="form": o formulário. data-view="success": a tela "Pedido publicado!".
+       O JavaScript mostra uma ou outra trocando a classe "active". -->
+  <div data-view="form" class="active">
+    <form class="upload-form" id="upload-form">
+      <!-- Os atributos "required" fazem o próprio navegador impedir o envio com campos vazios -->
+      <p class="section-eyebrow">Novo pedido</p>
+      <h2 class="how-title panel-title">O que precisa ser feito?</h2>
+      <div class="form-fields">
+        <input type="text" id="titulo" name="titulo" required maxlength="120" aria-label="Título do serviço"
+          placeholder="Título do serviço (ex: cano estourado, fusível queimado, ...)" />
+        <!-- maxlength: o navegador não deixa digitar mais que 120 caracteres (a API também confere) -->
+        <select id="categoria" name="categoria" aria-label="Categoria do serviço">
+          <!-- As opções são as mesmas aceitas pela API (lista CATEGORIAS no api/server.js) -->
+          <option>Eletricista</option>
+          <option>Pedreiro</option>
+          <option>Encanador</option>
+          <option>Pintor</option>
+          <option>Faxineiro</option>
+          <option>Cuidador</option>
+          <option>Tutor de pets</option>
+          <option>Ar-condicionado</option>
+          <option>Marceneiro</option>
+          <option>Calheiro</option>
+          <option>Limpeza de estofados</option>
+          <option>Técnico de informática</option>
+        </select>
+        <div class="location-row">
+          <!-- Estado e Cidade são preenchidos pela API pública do IBGE (ver js/painel-upload.js) -->
+          <select id="estado" name="estado" required aria-label="Estado">
+            <option value="">Estado</option>
+          </select>
+          <select id="cidade" name="cidade" required disabled aria-label="Cidade">
+            <!-- disabled: só libera depois que um estado for escolhido -->
+            <option value="">Cidade</option>
+          </select>
+        </div>
+        <textarea id="detalhes" name="detalhes" required rows="4" maxlength="2000" aria-label="Detalhes do serviço"
+          placeholder="Conte os detalhes do serviço..."></textarea>
+      </div>
+      <!-- Caixa de erro: começa escondida (hidden) e o JS mostra quando algo dá errado.
+           role="alert" faz leitores de tela anunciarem a mensagem assim que ela aparece. -->
+      <div class="alert-error" id="upload-error" role="alert" hidden></div>
+      <div class="form-actions">
+        <label class="add-photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <!-- ícone de câmera com um "+" -->
+            <path
+              d="M18 22H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.93a2 2 0 0 0 1.66-.9l.82-1.2a2 2 0 0 1 1.66-.9h3.86a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3">
+            </path>
+            <circle cx="12" cy="13" r="3"></circle>
+            <path d="M16 19h6"></path>
+            <path d="M19 16v6"></path>
+          </svg>
+          <span id="add-photo-label">Adicionar foto</span>
+          <!-- O input de arquivo fica escondido pelo CSS; clicar no <label> abre o seletor de arquivo -->
+          <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp,image/gif" />
+        </label>
+        <button type="submit" class="btn-publicar" id="btn-publicar-servico">
+          <span id="btn-publicar-label">Publicar</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <!-- ícone de avião de papel (enviar) -->
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+            <path d="M22 2 11 13"></path>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+  <div data-view="success">
+    <div class="success-panel" role="status">
+      <span class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline> <!-- ícone de "check" -->
+        </svg></span>
+      <h2 class="success-title">Pedido publicado!</h2>
+      <p class="success-text">Os biqueiros próximos já podem visualizar seu serviço. Acompanhe as propostas na aba
+        Histórico.</p>
+      <div class="success-actions">
+        <button type="button" class="btn-outro" id="btn-ver-historico">Ver propostas</button>
+        <button type="button" class="btn-outro" id="btn-outro">Publicar outro</button>
+      </div>
+    </div>
+  </div>
+</div>

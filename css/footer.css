@@ -1,0 +1,17 @@
+/* ==================================================================
+   css/footer.css
+   Rodapé — componentes/footer.html
+   ================================================================== */
+
+/* ================================ FOOTER =========================== */
+footer.biko-footer {
+  /* Verde-escuro da mata com a mesma estampa de folhas do resto do site
+     (bem apagada) — fecha a página no mesmo tema */
+  background: url('folhagem.svg') 0 0 / 420px 420px repeat, var(--folhagem-escura);
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--folhagem-bg-2); /* verde-sálvia claro sobre o fundo escuro */
+}

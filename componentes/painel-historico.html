@@ -1,0 +1,20 @@
+<!-- =========================== PAINEL: HISTÓRICO ========================== -->
+<!--
+  componentes/painel-historico.html
+  Aba "Histórico". Agora mostra dados REAIS da API:
+    - "usuario": os pedidos que publicou + propostas recebidas (pode aceitar
+      uma proposta e, depois, marcar o serviço como concluído)
+      -> GET /api/services/mine
+    - "biqueiro": as propostas que enviou e se foram aceitas
+      -> GET /api/proposals/mine
+    - visitante: um convite para entrar na conta
+  Estilos: css/painel-historico.css | Comportamento: js/painel-historico.js
+-->
+<div data-panel="historico">
+  <div class="history-wrap">
+    <p class="section-eyebrow" id="history-eyebrow">Seus serviços</p>
+    <h2 class="how-title panel-title">Histórico</h2>
+    <div class="history-list" id="history-list" aria-live="polite"></div>
+    <!-- aria-live="polite": leitores de tela avisam quando a lista muda -->
+  </div>
+</div>

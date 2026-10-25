@@ -1,0 +1,168 @@
+/* ==================================================================
+   css/base-variaveis.css
+   Variáveis de cor e regras gerais (valem para o site inteiro).
+   Este arquivo é carregado PRIMEIRO no index.html: os outros usam as
+   variáveis declaradas aqui com var(--nome).
+   ================================================================== */
+
+/* :root = o elemento <html>. Variáveis declaradas aqui ficam disponíveis em todo o CSS */
+:root {
+  --dark: #585D5D; /* cinza-escuro: textos e botões principais */
+  --coral: #6f9ce0; /* cor de destaque (hoje um azul; o nome ficou de quando era coral) */
+  --coral-rgb: 111, 156, 224; /* a mesma cor em R,G,B, para sombras com transparência: rgba(var(--coral-rgb), 0.3) */
+  --tan: #E4B17D; /* bege-dourado: ícones e estrelas */
+  --peach: #E7A17A; /* pêssego: degradê do card do mascote */
+  --section-bg: #D1CBC0; /* fundo da área das abas */
+  --page-bg: #F3EFE6; /* fundo geral da página */
+  --card-bg: #F7F3EC; /* fundo dos cards e janelas */
+  /* Fundo dos cards e formulários das abas. O nome ficou de quando era 70% opaco;
+     subiu para 92% porque, com a estampa de folhas atrás, 70% deixava as folhas
+     aparecerem através do texto */
+  --white-70: rgba(255, 255, 255, 0.92);
+  --danger: #B84A3E; /* vermelho das mensagens de erro */
+
+  /* Fundo "folhagem clara" (o site inteiro, menos o hero). É o par claro da
+     floresta escura do hero: mesmos verdes, só que bem suaves. */
+  --folhagem-bg: #E8EEDC; /* verde-sálvia bem claro: cor base da página */
+  --folhagem-bg-2: #DCE6CE; /* um tom abaixo, para o degradê e as faixas */
+  --folhagem-verde: 63, 106, 51; /* verde da mata em R,G,B (para usar com transparência) */
+  --folhagem-escura: #1E3A1C; /* verde quase preto: rodapé */
+}
+
+/* box-sizing: border-box = largura/altura passam a INCLUIR padding e borda (bem mais previsível) */
+* {
+  box-sizing: border-box;
+}
+
+/* Rolagem suave ao pular para uma parte da página */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0; /* tira a margem branca padrão do navegador */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; /* fonte do texto, com alternativas */
+  background: var(--folhagem-bg); /* antes: var(--page-bg), o bege. A estampa de folhas vem do body::before abaixo */
+  color: var(--dark);
+  /* Coluna flexível da altura da tela: o <main> cresce (flex: 1) e o
+     rodapé fica sempre no fim, sem sobrar faixa vazia embaixo dele
+     quando o painel aberto é curto (ex: "Pedido publicado!") */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Camada de fundo com folhas, presa à tela (position: fixed): o conteúdo
+   rola por cima dela. Usamos um pseudo-elemento fixo em vez de
+   "background-attachment: fixed" porque este último falha no iPhone.
+   z-index: -1 = fica atrás de todo o conteúdo. O hero tem fundo próprio
+   (a floresta escura) e cobre esta camada. */
+body::before {
+  content: ''; /* pseudo-elemento precisa de content (mesmo vazio) para aparecer */
+  position: fixed;
+  inset: 0; /* ocupa a tela toda */
+  z-index: -1;
+  pointer-events: none; /* não atrapalha cliques */
+  background:
+    url('folhagem.svg') 0 0 / 420px 420px repeat, /* estampa de folhas (css/folhagem.svg), repetida como azulejo */
+    radial-gradient(circle at 12% 18%, rgba(127, 165, 82, 0.22), transparent 35%), /* manchas de luz verde... */
+    radial-gradient(circle at 80% 85%, rgba(127, 165, 82, 0.24), transparent 40%),
+    radial-gradient(circle at 25% 80%, rgba(181, 204, 116, 0.22), transparent 35%),
+    radial-gradient(circle at 90% 25%, rgba(244, 128, 30, 0.09), transparent 30%), /* ...e um toque laranja, como no hero */
+    linear-gradient(180deg, var(--folhagem-bg) 0%, var(--folhagem-bg-2) 100%); /* cor base, escurecendo um pouco para baixo */
+}
+
+main {
+  flex: 1; /* ocupa toda a altura que sobrar entre o header e o rodapé */
+  display: flex; /* também em coluna, para o workspace poder esticar (flex: 1) */
+  flex-direction: column;
+}
+
+/* Botões, campos e listas não herdam a fonte da página por padrão — aqui forçamos */
+button,
+input,
+select,
+textarea {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Imagens nunca ficam mais largas que o espaço disponível */
+img {
+  max-width: 100%;
+}
+
+/* Garante que o atributo hidden SEMPRE esconda o elemento, mesmo que outra
+   regra (ex: display:flex) tente mostrar. O JS usa elemento.hidden = true/false. */
+[hidden] {
+  display: none !important;
+}
+
+/* Contorno visível quando a navegação é feita pelo TECLADO (tecla Tab).
+   :focus-visible não aparece no clique do mouse, só no teclado. */
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* Quem configurou o sistema para "reduzir movimento" não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Caixa de mensagem de erro (usada no Upload e no login/cadastro) */
+.alert-error {
+  margin-top: 16px;
+  background: rgba(224, 111, 114, 0.12); /* fundo avermelhado bem claro */
+  color: var(--danger);
+  font-size: 0.85rem;
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+/* Texto simples de "nada por aqui" / "não foi possível carregar" */
+.empty-message {
+  margin: 0;
+  color: rgba(88, 93, 93, 0.6);
+  line-height: 1.6;
+}
+
+/* Animação de giro usada pelos indicadores de carregamento (spinners) */
+@keyframes spin {
+  to {
+    transform: rotate(360deg); /* uma volta completa */
+  }
+}
+
+/* Animação de "subir aparecendo" usada pelos painéis e pelo hero */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Spinner pequeno para dentro de botões ("Publicando...", "Enviando...") */
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff; /* só a borda de cima é branca: girando, parece um "risquinho" rodando */
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+  margin-right: 6px;
+  vertical-align: -2px;
+}

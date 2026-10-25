@@ -1,0 +1,514 @@
+/* ==================================================================
+   css/modais.css
+   Janelas (modais): login/cadastro e perfil do biqueiro — componentes/modal-*.html
+   ================================================================== */
+
+/* ============================= OVERLAYS ============================ */
+/* Fundo escuro que cobre a tela inteira por trás da janela */
+.overlay {
+  display: none; /* fechado por padrão */
+  position: fixed; /* preso à tela, não rola junto com a página */
+  inset: 0; /* = top/right/bottom/left 0: ocupa a tela toda */
+  z-index: 50; /* acima do header (40) */
+  align-items: flex-start; /* no celular a janela começa no topo (dá pra rolar se for alta) */
+  justify-content: center;
+  overflow-y: auto; /* janelas altas ganham rolagem própria */
+  background: rgba(20, 40, 22, 0.55); /* véu verde-escuro da mata (antes cinza) */
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px); /* desfoca o site por trás */
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    align-items: center; /* em telas maiores, centraliza na vertical */
+  }
+}
+
+/* Aberto (a classe "open" é colocada pelo JS).
+   Corrigido: antes usava "transition" de opacidade, mas transições não
+   funcionam saindo de display:none — a janela aparecia sem animação.
+   Agora usamos "animation", que funciona. */
+.overlay.open {
+  display: flex;
+  animation: fadeIn 0.2s ease;
+}
+
+/* A janela em si */
+.modal {
+  position: relative; /* referência para o botão "X" (absolute) */
+  margin: auto 0;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 2rem;
+  background: var(--card-bg);
+  padding: 28px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+}
+
+/* Janela maior (perfil do biqueiro) */
+.modal.modal-lg {
+  max-width: 672px;
+}
+
+@media (min-width: 640px) {
+  .modal {
+    padding: 32px;
+  }
+}
+
+.overlay.open .modal {
+  animation: modalIn 0.22s ease; /* sobe e cresce um pouquinho ao abrir */
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Botão "X" de fechar, no canto superior direito */
+.btn-close {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 8px;
+  color: var(--dark);
+}
+
+.btn-close:hover {
+  background: rgba(209, 203, 192, 0.5);
+}
+
+.btn-close svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Auth modal */
+/* Abas "Login" / "Cadastre-se" */
+.mode-tabs {
+  margin-bottom: 28px;
+  display: inline-flex;
+  width: fit-content; /* largura só do tamanho dos botões */
+  border-radius: 999px;
+  background: rgba(209, 203, 192, 0.45);
+  padding: 4px;
+}
+
+.mode-tab {
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(88, 93, 93, 0.6);
+  background: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-tab.active {
+  background: #fff; /* a aba ativa vira uma "pílula" branca */
+  color: var(--dark);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* As 3 telas internas (login / escolha / formulário): só a ativa aparece */
+[data-content] {
+  display: none;
+  opacity: 0;
+}
+
+[data-content].active {
+  display: block;
+  animation: fadeIn 0.25s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  margin-bottom: 20px;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(88, 93, 93, 0.6);
+}
+
+.back-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.choice-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--dark);
+  margin: 0;
+  padding-right: 40px; /* não fica embaixo do botão "X" */
+}
+
+.choice-list {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+
+/* Botões grandes "Usuário" / "Biqueiro" */
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 1rem;
+  background: rgba(209, 203, 192, 0.45);
+  padding: 20px;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.choice-btn:hover {
+  transform: translateX(4px);
+  background: rgba(209, 203, 192, 0.6);
+}
+
+.choice-btn:active {
+  transform: scale(0.98);
+}
+
+.choice-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--tan);
+  color: var(--dark);
+}
+
+.choice-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.choice-title-sm {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.choice-text {
+  color: rgba(88, 93, 93, 0.6);
+  font-size: 0.9rem;
+}
+
+.form-heading h2 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--dark);
+  margin: 0;
+  padding-right: 40px; /* não fica embaixo do botão "X" */
+}
+
+.form-heading p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: rgba(88, 93, 93, 0.6);
+}
+
+form.auth-form {
+  display: grid; /* um campo por linha */
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+  border: none;
+  border-radius: 1rem;
+  background: rgba(209, 203, 192, 0.45);
+  padding: 16px 20px;
+  outline: none;
+  font-size: 0.95rem;
+  color: var(--dark);
+  transition: box-shadow 0.15s ease;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  box-shadow: 0 0 0 2px var(--coral);
+}
+
+/* NOVO: campos extras do biqueiro (profissão + anos) lado a lado */
+.biqueiro-fields {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+}
+
+.auth-form .doc-photo-field {
+  background: rgba(209, 203, 192, 0.45);
+  border-radius: 1rem;
+  padding: 16px 20px;
+  justify-content: flex-start;
+}
+
+/* Depois de escolher o arquivo, o campo fica colorido */
+.auth-form .doc-photo-field.has-file {
+  color: var(--coral);
+}
+
+.btn-submit {
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  padding: 16px;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: transform 0.12s ease;
+}
+
+.btn-submit:active {
+  transform: scale(0.97);
+}
+
+.btn-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.switch-to-signup {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--dark);
+  text-align: left;
+}
+
+.switch-to-signup span {
+  color: var(--coral);
+}
+
+/* Biqueiro profile modal */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-right: 40px; /* espaço para o botão "X" */
+}
+
+.profile-avatar {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tan);
+  font-size: 2rem; /* tamanho do emoji */
+}
+
+.profile-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.875rem;
+  color: var(--dark);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-meta {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(88, 93, 93, 0.65);
+}
+
+.profile-meta .badge {
+  border-radius: 999px;
+  background: rgba(209, 203, 192, 0.55);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  color: var(--dark);
+}
+
+.profile-meta .rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-meta .rating svg {
+  width: 14px;
+  height: 14px;
+  color: var(--tan);
+  fill: var(--tan);
+}
+
+.profile-bio {
+  margin-top: 20px;
+  line-height: 1.65;
+  color: rgba(88, 93, 93, 0.75);
+}
+
+/* Rótulos de seção dentro do perfil ("Habilidades", "Portfólio"...) */
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--coral);
+  margin: 0;
+}
+
+.skills-block {
+  margin-top: 24px;
+}
+
+.skills-list {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap; /* as "etiquetas" quebram linha quando não cabem */
+  gap: 8px;
+}
+
+.skill-chip {
+  border-radius: 999px;
+  background: rgba(209, 203, 192, 0.45);
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.portfolio-block {
+  margin-top: 28px;
+}
+
+.portfolio-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 fotos por linha */
+  gap: 12px;
+}
+
+.portfolio-grid img {
+  aspect-ratio: 1 / 1; /* fotos quadradas */
+  width: 100%;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+.reviews-block {
+  margin-top: 28px;
+}
+
+.reviews-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.review-item {
+  border-radius: 1rem;
+  background: var(--white-70);
+  padding: 16px;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-top strong {
+  font-size: 0.9rem;
+  color: var(--dark);
+}
+
+.review-score {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--tan);
+}
+
+.review-score svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--tan);
+}
+
+.review-comment {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(88, 93, 93, 0.7);
+}
+
+.btn-solicitar {
+  margin-top: 28px;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  padding: 16px;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: background 0.15s ease;
+}
+
+.btn-solicitar:hover {
+  background: var(--dark);
+}
+
+/* Enquanto um modal está aberto, a página por trás não rola */
+body.modal-open {
+  overflow: hidden;
+}

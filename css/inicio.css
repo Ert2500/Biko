@@ -1,0 +1,494 @@
+/* ==================================================================
+   css/inicio.css
+   Página Inicial: hero, "Como funciona" e depoimentos — componentes/inicio-*.html
+   (A animação fadeUp usada aqui está declarada em css/base-variaveis.css)
+   ================================================================== */
+
+/* ============================== HERO =============================== */
+/* Cores da floresta (só usadas aqui). Os verdes vêm da foto de referência
+   do tucano-toco; laranja e vermelho são as folhas desfocadas do fundo. */
+.hero {
+  --mata-escura: #1E3A1C; /* verde quase preto (sombra da mata) */
+  --mata: #3F6A33; /* verde médio */
+  --mata-clara: #7FA552; /* verde iluminado pelo sol */
+  --mata-luz: #B5CC74; /* verde-amarelado dos pontos de luz */
+  --folha-vermelha: #D9543F; /* folhas avermelhadas desfocadas */
+
+  position: relative; /* referência para as camadas absolutas (floresta e tronco) */
+  overflow: hidden; /* corta o que passa da borda (desfoque, tronco), evitando rolagem lateral */
+  padding: 56px 20px 64px;
+  background: var(--mata); /* cor de reserva enquanto a camada de floresta é desenhada */
+  isolation: isolate; /* cria uma "pilha" própria: os z-index abaixo só valem dentro do hero */
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding: 80px 32px 96px;
+    min-height: 620px; /* altura mínima no desktop, para a floresta "respirar" */
+    display: flex;
+    align-items: center; /* conteúdo centralizado na vertical */
+  }
+}
+
+/* ---------- Fundo de floresta (substitui a antiga .hero-blur e o card) ----------
+   Cada radial-gradient é uma "mancha" de cor: verde = folhagem,
+   laranja/vermelho = folhas coloridas fora de foco. Empilhadas e depois
+   desfocadas com filter: blur(), imitam o fundo "bokeh" da foto (fundo
+   embaçado, só o tucano em foco). Tudo em CSS, sem imagem para baixar. */
+.hero-floresta {
+  position: absolute;
+  inset: -60px; /* passa da borda: o blur deixaria as beiradas claras e "lavadas" */
+  z-index: -2; /* fica atrás de tudo */
+  pointer-events: none; /* não atrapalha cliques */
+  background:
+    /* folhas laranja e vermelhas (como as da foto, à esquerda e à direita).
+       São maiores que o tamanho final: o blur "come" as bordas de cada mancha. */
+    radial-gradient(ellipse 7% 15% at 6% 16%, var(--folha-vermelha), transparent 72%),
+    radial-gradient(ellipse 6% 12% at 13% 34%, #F4801E, transparent 72%),
+    radial-gradient(ellipse 6% 14% at 3% 64%, var(--folha-vermelha), transparent 72%),
+    radial-gradient(ellipse 5% 10% at 34% 8%, #F7A257, transparent 72%),
+    radial-gradient(ellipse 7% 15% at 90% 14%, #F4801E, transparent 72%),
+    radial-gradient(ellipse 5% 13% at 97% 40%, var(--folha-vermelha), transparent 72%),
+    radial-gradient(ellipse 6% 12% at 86% 82%, #F7A257, transparent 72%),
+    radial-gradient(ellipse 5% 10% at 62% 6%, var(--folha-vermelha), transparent 72%),
+    /* pontos de luz atravessando as folhas */
+    radial-gradient(circle at 24% 42%, var(--mata-luz), transparent 14%),
+    radial-gradient(circle at 46% 18%, var(--mata-luz), transparent 10%),
+    radial-gradient(circle at 78% 52%, var(--mata-luz), transparent 12%),
+    radial-gradient(circle at 60% 88%, var(--mata-clara), transparent 16%),
+    /* massas de folhagem em vários tons de verde */
+    radial-gradient(circle at 15% 85%, var(--mata-escura), transparent 30%),
+    radial-gradient(circle at 38% 60%, var(--mata-clara), transparent 26%),
+    radial-gradient(circle at 70% 25%, var(--mata-clara), transparent 28%),
+    radial-gradient(circle at 92% 65%, var(--mata-escura), transparent 26%),
+    radial-gradient(circle at 52% 40%, var(--mata), transparent 35%),
+    /* cor base: verde mais escuro embaixo, mais claro em cima */
+    linear-gradient(170deg, #5E8A40 0%, var(--mata) 45%, var(--mata-escura) 100%);
+  filter: blur(22px); /* o desfoque transforma as manchas em "fundo de foto" */
+}
+
+/* Véu escuro por cima da floresta, só do lado do texto: deixa o título
+   branco legível sem esconder a floresta do lado do tucano */
+.hero-floresta::after {
+  content: ''; /* pseudo-elemento precisa de content (mesmo vazio) para aparecer */
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 32, 18, 0.78) 0%, rgba(14, 32, 18, 0.5) 40%, rgba(14, 32, 18, 0) 68%);
+}
+
+/* No celular o texto fica EM CIMA do tucano, então o véu escurece de cima para baixo */
+@media (max-width: 1023px) {
+  .hero-floresta::after {
+    background: linear-gradient(180deg, rgba(14, 32, 18, 0.78) 0%, rgba(14, 32, 18, 0.5) 45%, rgba(14, 32, 18, 0.1) 75%);
+  }
+}
+
+.hero-grid {
+  position: relative;
+  max-width: 1280px;
+  width: 100%; /* necessário porque o .hero virou flex no desktop */
+  margin: 0 auto;
+  display: grid; /* no celular: uma coluna (texto em cima, mascote embaixo) */
+  gap: 48px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1.1fr 0.9fr; /* no desktop: 2 colunas, a do texto um pouco maior */
+  }
+}
+
+.hero-text {
+  opacity: 0; /* começa invisível... */
+  animation: fadeUp 0.5s ease forwards; /* ...e aparece subindo. "forwards" mantém o estado final */
+}
+
+/* Selo acima do título ("Serviço certo, sem enrolação") */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85); /* mais opaco que antes, para destacar no fundo escuro */
+  padding: 8px 16px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase; /* deixa tudo em maiúsculas */
+  letter-spacing: 0.18em; /* letras mais espaçadas */
+  color: var(--dark);
+  margin: 0;
+}
+
+.eyebrow svg {
+  width: 14px;
+  height: 14px;
+  color: #F4801E; /* raio laranja, combinando com o bico do tucano */
+  flex-shrink: 0; /* o ícone não encolhe se faltar espaço */
+}
+
+.hero-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  line-height: 0.95; /* linhas bem coladas, estilo "manchete" */
+  letter-spacing: -0.055em;
+  color: #fff; /* branco: o fundo agora é a floresta escura (antes era cinza-escuro sobre bege) */
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); /* sombra suave: separa as letras das manchas claras do fundo */
+  margin: 28px 0 0;
+  max-width: 720px;
+  font-size: 2.75rem; /* tamanho no celular... */
+}
+
+@media (min-width: 640px) {
+  .hero-title {
+    font-size: 3.5rem; /* ...em tablets... */
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-title {
+    font-size: 4.25rem; /* ...e no desktop */
+  }
+}
+
+.hero-title .accent {
+  /* palavras em destaque ("problema", "resolve."). O azul de antes ficava
+     apagado em cima do verde; o laranja-claro do bico do tucano contrasta bem */
+  color: #F7A257;
+}
+
+.hero-subtitle {
+  margin: 24px 0 0;
+  max-width: 560px; /* linhas curtas são mais fáceis de ler */
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88); /* branco levemente transparente */
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Botão "Publicar um serviço" */
+.hero-cta {
+  margin-top: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--page-bg); /* botão claro: o cinza-escuro de antes sumia no verde escuro */
+  color: var(--dark);
+  padding: 16px 28px;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease;
+}
+
+.hero-cta:hover {
+  transform: translateX(4px); /* "empurra" para a direita, combinando com a seta */
+}
+
+.hero-cta:active {
+  transform: scale(0.97);
+}
+
+.hero-cta svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Área do mascote (antes era um card bege com degradê; agora o tucano
+   fica direto sobre a floresta, pousado no galho) */
+.hero-visual {
+  position: relative; /* referência para o tronco (.hero-tronco), que é absolute */
+  margin: 0 auto;
+  width: 100%;
+  max-width: 440px;
+  opacity: 0;
+  animation: scaleIn 0.5s ease 0.15s forwards; /* aparece crescendo, 0.15s depois do texto */
+}
+
+/* Tronco verde de palmeira atrás do tucano (o "caule" grande da foto).
+   Levemente desfocado, para parecer um pouco atrás do tucano. */
+.hero-tronco {
+  position: absolute;
+  z-index: -1; /* atrás do tucano, mas na frente da floresta */
+  left: 56%;
+  width: 26%;
+  top: -400px; /* sobe além do topo do hero (o overflow: hidden do .hero corta) */
+  bottom: 18%; /* termina atrás do galho */
+  border-radius: 999px 999px 40px 40px;
+  /* faixas verticais claras e escuras imitam a textura arredondada do tronco */
+  background: linear-gradient(90deg, #3F6A33 0%, #7FA552 22%, #A6C47A 38%, #7FA552 62%, #4E7A3C 85%, #335A2B 100%);
+  filter: blur(2px);
+  opacity: 0.95;
+  box-shadow: 0 0 40px rgba(14, 32, 18, 0.45); /* sombra em volta, separando do fundo */
+}
+
+/* No celular o tronco não pode subir tanto (passaria por cima do texto) */
+@media (max-width: 1023px) {
+  .hero-tronco {
+    top: -24px;
+  }
+}
+
+.hero-visual-inner {
+  display: flex;
+  flex-direction: column; /* tucano em cima, slogan embaixo */
+  align-items: center; /* tudo centralizado na horizontal */
+}
+
+.hero-visual-inner svg {
+  width: 100%;
+  height: auto; /* altura proporcional à largura (o viewBox mantém o formato) */
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.3)); /* sombra que segue o contorno do tucano */
+}
+
+/* Faixa clara com o slogan, logo abaixo do tucano */
+.hero-tagline {
+  margin-top: 12px;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 10px 18px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--dark);
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.hero-tagline .accent {
+  color: var(--coral);
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Entrada dos cards ("Como funciona" e depoimentos).
+   Usa a propriedade "translate" (separada de "transform") de propósito:
+   assim a animação de entrada não "briga" com o efeito de hover, que usa
+   "transform". Antes, o atraso da entrada também atrasava o hover. */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* =========================== HOW IT WORKS ========================== */
+.how {
+  /* Faixa verde translúcida (antes bege): as folhas do fundo aparecem através dela */
+  background: rgba(var(--folhagem-verde), 0.08);
+  border-top: 1px solid rgba(var(--folhagem-verde), 0.12);
+  border-bottom: 1px solid rgba(var(--folhagem-verde), 0.12);
+  padding: 64px 20px;
+}
+
+@media (min-width: 1024px) {
+  .how {
+    padding: 64px 32px;
+  }
+}
+
+.how-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Textinho em maiúsculas acima dos títulos de seção ("Como funciona", "Quem já usou"...) */
+.section-eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--coral);
+}
+
+/* Título de seção (também reaproveitado nos painéis Upload/Feed/Histórico) */
+.how-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  color: var(--dark);
+  margin: 8px 0 0;
+}
+
+.steps-grid {
+  margin-top: 40px;
+  display: grid; /* uma coluna no celular */
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .steps-grid {
+    grid-template-columns: repeat(3, 1fr); /* 3 colunas iguais a partir do tablet */
+  }
+}
+
+.step-card {
+  position: relative; /* referência para o número grande no canto */
+  border-radius: 2rem;
+  background: var(--card-bg);
+  padding: 28px;
+  box-shadow: 0 20px 40px rgba(88, 93, 93, 0.05);
+  opacity: 0; /* invisível até entrar na tela */
+  transition: transform 0.25s ease; /* só o hover usa transition */
+}
+
+/* O JS coloca "in-view" quando o card aparece na tela. --step-delay vem do
+   atributo style de cada card (0ms, 100ms, 200ms): um card de cada vez. */
+.step-card.in-view {
+  animation: cardIn 0.5s ease var(--step-delay, 0ms) forwards;
+}
+
+.step-card:hover {
+  transform: translateY(-5px); /* sobe um pouco ao passar o mouse */
+}
+
+.step-number {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: rgba(231, 161, 122, 0.5);
+  line-height: 1;
+}
+
+.step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 1rem;
+  background: var(--tan);
+  color: var(--dark);
+}
+
+.step-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.step-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--dark);
+  margin: 20px 0 0;
+}
+
+.step-text {
+  margin: 8px 0 0;
+  line-height: 1.65;
+  color: rgba(88, 93, 93, 0.7);
+}
+
+/* ============================ TESTIMONIALS ========================= */
+.testimonials {
+  padding: 64px 20px;
+}
+
+@media (min-width: 1024px) {
+  .testimonials {
+    padding: 64px 32px;
+  }
+}
+
+.testimonials-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.testimonials-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  color: var(--dark);
+  margin: 8px 0 0;
+}
+
+.testimonials-grid {
+  margin-top: 40px;
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .testimonials-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.testimonial-card {
+  border-radius: 2rem;
+  /* Pêssego OPACO (antes era translúcido, rgba 0.25): com a estampa de folhas
+     no fundo, a transparência deixava as folhas aparecerem atrás do texto */
+  background: #F7E4D6;
+  box-shadow: 0 20px 40px rgba(88, 93, 93, 0.06);
+  padding: 28px;
+  margin: 0; /* <figure> tem margem padrão; zeramos */
+  opacity: 0;
+  transition: transform 0.25s ease;
+}
+
+.testimonial-card.in-view {
+  animation: cardIn 0.5s ease var(--step-delay, 0ms) forwards;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-5px);
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+}
+
+.stars svg {
+  width: 15px;
+  height: 15px;
+  color: var(--tan);
+  fill: var(--tan); /* preenche a estrela com a cor */
+}
+
+.testimonial-quote {
+  margin: 16px 0 0; /* <blockquote> tem margem lateral padrão; zeramos */
+  line-height: 1.65;
+  color: rgba(88, 93, 93, 0.8);
+}
+
+.testimonial-author {
+  margin-top: 20px;
+}
+
+.testimonial-author strong {
+  display: block; /* nome numa linha, papel na de baixo */
+  color: var(--dark);
+  font-size: 0.95rem;
+}
+
+.testimonial-author small {
+  font-size: 0.85rem;
+  color: rgba(88, 93, 93, 0.6);
+}

@@ -1,0 +1,52 @@
+<!-- =========================== COMO FUNCIONA (3 passos) ========================== -->
+<!--
+  componentes/inicio-como-funciona.html
+  Três cards explicando o fluxo: publicar -> receber orçamentos -> escolher.
+  Os cards entram com animação quando aparecem na tela (js/inicio.js
+  adiciona a classe "in-view"). Estilos: css/inicio.css
+-->
+<section class="how" aria-labelledby="how-title">
+  <div class="how-inner">
+    <p class="section-eyebrow">Como funciona</p>
+    <h2 class="how-title" id="how-title">Contratar é simples assim:</h2>
+    <div class="steps-grid" id="steps-grid">
+      <!-- --step-delay: atraso da animação de entrada (um card de cada vez) -->
+      <div class="step-card" style="--step-delay: 0ms;">
+        <span class="step-number" aria-hidden="true">1</span> <!-- número grande decorativo no canto -->
+        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <!-- ícone de upload (seta para cima saindo de uma bandeja) -->
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg></span>
+        <h3 class="step-title">Upload de serviço</h3>
+        <p class="step-text">Descreva o que precisa, adicione fotos e publique em segundos.</p>
+      </div>
+      <div class="step-card" style="--step-delay: 100ms;">
+        <span class="step-number" aria-hidden="true">2</span>
+        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <!-- ícone de caixa de entrada (onde chegam os orçamentos) -->
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+            <path
+              d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+            </path>
+          </svg></span>
+        <h3 class="step-title">Receba orçamentos</h3>
+        <p class="step-text">Os biqueiros da região enviam propostas direto para você comparar.</p>
+      </div>
+      <div class="step-card" style="--step-delay: 200ms;">
+        <span class="step-number" aria-hidden="true">3</span>
+        <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <!-- ícone de "check" dentro de um círculo -->
+            <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
+            <path d="m9 11 3 3L22 4"></path>
+          </svg></span>
+        <h3 class="step-title">Escolha a melhor opção</h3>
+        <p class="step-text">Compare preços e avaliações e feche com quem mais combina.</p>
+      </div>
+    </div>
+  </div>
+</section>

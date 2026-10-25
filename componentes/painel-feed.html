@@ -1,0 +1,18 @@
+<!-- =========================== PAINEL: FEED ========================== -->
+<!--
+  componentes/painel-feed.html
+  Aba "Feed". O conteúdo muda conforme quem está logado:
+    - visitante ou "usuario": cards dos biqueiros cadastrados (GET /api/biqueiros)
+    - "biqueiro": pedidos abertos com botão de proposta (GET /api/services)
+  Os títulos abaixo são trocados pelo JS. Estilos: css/painel-feed.css
+  Comportamento: js/painel-feed.js
+-->
+<div data-panel="feed">
+  <p class="section-eyebrow" id="feed-eyebrow">Feed local</p>
+  <h2 class="how-title panel-title panel-title-spaced" id="feed-title">Biqueiros por perto</h2>
+  <!-- Bolinha girando enquanto os dados chegam da API -->
+  <div class="loading-wrap" id="loading-wrap" role="status" aria-label="Carregando">
+    <div class="loading-spinner"></div>
+  </div>
+  <div class="cards-grid" id="cards-grid" hidden></div> <!-- os cards são criados pelo JavaScript -->
+</div>

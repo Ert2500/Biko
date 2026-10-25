@@ -1,0 +1,126 @@
+/* ============================================================
+     js/estado-e-api.js
+     ESTADO GLOBAL DA SPA (equivalente ao Home.jsx original)
+     + endereço da API + funções de ajuda usadas por todos os
+     outros arquivos de js/.
+     ------------------------------------------------------------
+     Como todos os scripts são "clássicos" (sem import/export), as
+     constantes e funções declaradas aqui ficam visíveis para os
+     arquivos carregados depois dele.
+  ============================================================ */
+const state = {
+  activeTab: 'inicial', // aba aberta agora: 'inicial' | 'upload' | 'feed' | 'historico'
+  authMode: 'login', // tela do modal de conta: 'login' | 'signup'
+  authRole: null, // tipo de conta escolhido no cadastro: 'usuario' | 'biqueiro' | null
+  currentUser: null, // dados de quem está logado (ou null)
+  token: null, // "crachá" de login enviado em cada chamada protegida da API
+  pendingAction: null, // o que fazer assim que o login der certo (ex: abrir o Upload)
+};
+
+// Endereço da API. Se a página já está sendo servida pelo próprio
+// servidor do BIKO (porta 3000), usamos caminhos relativos ("" + "/api/...").
+// Se ela foi aberta por outro servidor (ex: Live Server, porta 5500),
+// apontamos para http://localhost:3000.
+const API_BASE = window.location.port === '3000' ? '' : 'http://localhost:3000';
+
+const TAB_MAP = { "Página Inicial": "inicial", "Upload": "upload", "Feed": "feed", "Histórico": "historico" };
+const TAB_LABEL = { inicial: "Página Inicial", upload: "Upload", feed: "Feed", historico: "Histórico" };
+// TAB_MAP: texto do botão -> nome interno da aba. TAB_LABEL: o caminho inverso.
+
+// Emoji de cada profissão (usado nos cards do Feed e no perfil)
+const ICONE_PROFISSAO = {
+  'Eletricista': '⚡', 'Pedreiro': '🧱', 'Encanador': '🔧', 'Pintor': '🎨', 'Faxineiro': '🧹',
+  'Cuidador': '🤝', 'Tutor de pets': '🐾', 'Ar-condicionado': '❄️', 'Marceneiro': '🪚',
+  'Calheiro': '🏠', 'Limpeza de estofados': '🛋️', 'Técnico de informática': '💻',
+};
+
+/* ------------------------- FUNÇÕES DE AJUDA ------------------------- */
+
+// SEGURANÇA (XSS): tudo o que vem do usuário (títulos, nomes, mensagens)
+// passa por aqui antes de ir para um innerHTML. Sem isso, alguém poderia
+// publicar um pedido com o título "<img src=x onerror=...>" e rodar
+// JavaScript no navegador de todo biqueiro que abrisse o Feed.
+function escaparHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;') // & precisa ser o primeiro (senão estragaria os outros)
+    .replace(/</g, '&lt;') // < vira texto, não abre tag
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;') // aspas não fecham atributos
+    .replace(/'/g, '&#39;');
+}
+
+// Formata número como dinheiro: 150 -> "R$ 150,00"
+function formatarReais(valor) {
+  return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+// O SQLite guarda datas como "2026-10-19 13:45:00" em UTC (horário de
+// Greenwich). Aqui convertemos para "19 de out." no fuso do navegador.
+function formatarData(textoSqlite) {
+  if (!textoSqlite) return '';
+  const data = new Date(textoSqlite.replace(' ', 'T') + 'Z'); // "Z" = a data está em UTC
+  if (Number.isNaN(data.getTime())) return ''; // data inválida -> texto vazio
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+
+// localStorage pode falhar (aba anônima, armazenamento bloqueado...).
+// Estas funções "engolem" o erro para o app não quebrar por causa disso.
+function lerArmazenamento(chave) {
+  try { return localStorage.getItem(chave); } catch (_) { return null; }
+}
+function salvarArmazenamento(chave, valor) {
+  try { localStorage.setItem(chave, valor); } catch (_) { /* sem armazenamento: segue sem lembrar o login */ }
+}
+function removerArmazenamento(chave) {
+  try { localStorage.removeItem(chave); } catch (_) { /* nada a fazer */ }
+}
+
+/* --------------------------- CLIENTE DA API --------------------------- */
+
+// Erro que carrega também o código HTTP (401, 404...), para quem chamou
+// poder decidir o que fazer (ex: 401 = sessão expirou -> pedir login).
+class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// Uma única função para TODAS as chamadas à API. Ela:
+//  - monta a URL completa (API_BASE + caminho);
+//  - envia o token de login no header Authorization, se houver;
+//  - transforma o objeto em JSON quando passamos { json: {...} };
+//  - lê a resposta e, se der erro, lança um ApiError com a mensagem da API.
+async function apiFetch(caminho, opcoes = {}) {
+  const headers = { ...(opcoes.headers || {}) }; // copia headers extras, se vierem
+  if (state.token) headers.Authorization = `Bearer ${state.token}`; // "crachá" de login
+
+  let body = opcoes.body; // ex: um FormData (com arquivos)
+  if (opcoes.json !== undefined) {
+    headers['Content-Type'] = 'application/json'; // avisa que o corpo é JSON
+    body = JSON.stringify(opcoes.json); // objeto -> texto JSON
+  }
+  // Obs.: com FormData NÃO definimos Content-Type — o navegador gera
+  // sozinho o "boundary" correto do multipart/form-data.
+
+  let res;
+  try {
+    res = await fetch(API_BASE + caminho, { method: opcoes.method || 'GET', headers, body });
+  } catch (_) {
+    // fetch só "estoura" quando nem chegou ao servidor (offline, servidor desligado)
+    throw new ApiError(0, 'Não foi possível falar com o servidor. Ele está ligado? (rode "npm start" na pasta api)');
+  }
+
+  let dados = null;
+  try { dados = await res.json(); } catch (_) { /* resposta sem JSON: mantém null */ }
+
+  if (!res.ok) {
+    throw new ApiError(res.status, (dados && dados.message) || 'Algo deu errado. Tente novamente.');
+  }
+  return dados;
+}
+
+// Monta a URL de uma imagem que veio da API (ex: "/uploads/servicos/abc.jpg")
+function urlDaApi(caminho) {
+  return caminho ? API_BASE + caminho : '';
+}
