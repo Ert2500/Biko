@@ -1,0 +1,50 @@
+<!-- ======================== BIQUEIRO PROFILE MODAL (perfil) ===================== -->
+<!--
+  componentes/modal-perfil-biqueiro.html
+  Janela aberta pelo botão "Ver perfil" de um card do Feed. Os textos
+  (nome, profissão, experiência...) são preenchidos pelo JS com os dados
+  vindos de GET /api/biqueiros. Blocos sem dados ficam escondidos (hidden).
+  Estilos: css/modais.css | Comportamento: js/modal-perfil-biqueiro.js
+-->
+<div class="overlay" id="profile-overlay">
+  <div class="modal modal-lg" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-name">
+    <!-- aria-labelledby: o "nome" da janela para leitores de tela é o nome do biqueiro -->
+    <button type="button" class="btn-close" id="profile-close" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar" aria-hidden="true">🛠</div> <!-- ícone da profissão -->
+      <div>
+        <h2 class="profile-name" id="profile-name"></h2>
+        <div class="profile-meta">
+          <span id="profile-profissao"></span>
+          <span class="badge" id="profile-experiencia"></span>
+          <span class="rating"><svg viewBox="0 0 24 24" stroke="none" aria-hidden="true">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+              </polygon> <!-- estrela -->
+            </svg><span id="profile-media"></span></span>
+        </div>
+      </div>
+    </div>
+    <p class="profile-bio" id="profile-bio" hidden></p>
+    <div class="skills-block" id="skills-block" hidden>
+      <p class="section-label">Habilidades</p>
+      <div class="skills-list" id="skills-list"></div>
+    </div>
+    <div class="portfolio-block" id="portfolio-block" hidden>
+      <p class="section-label">Portfólio</p>
+      <div class="portfolio-grid" id="portfolio-grid"></div>
+    </div>
+    <div class="reviews-block" id="reviews-block" hidden>
+      <p class="section-label">Avaliações dos clientes</p>
+      <div class="reviews-list" id="reviews-list"></div>
+    </div>
+    <!-- Leva para o Upload já com a categoria do biqueiro escolhida -->
+    <button type="button" class="btn-solicitar" id="btn-solicitar">Solicitar serviço</button>
+  </div>
+</div>

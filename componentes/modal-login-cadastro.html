@@ -1,0 +1,139 @@
+<!-- ============================ AUTH MODAL (login e cadastro) ============================ -->
+<!--
+  componentes/modal-login-cadastro.html
+  Janela que abre pelo botão "Entrar" (ou quando alguém tenta abrir o
+  Upload sem estar logado). Tem 3 "telas" internas, trocadas pelo JS:
+    data-content="login"          -> e-mail + senha
+    data-content="signup-choice"  -> escolher "Usuário" ou "Biqueiro"
+    data-content="signup-form"    -> formulário de cadastro
+  Estilos: css/modais.css | Comportamento: js/modal-login-cadastro.js
+  API usada: POST /api/auth/login e POST /api/auth/register
+-->
+<div class="overlay" id="auth-overlay">
+  <!-- overlay = fundo escuro que cobre a página; clicar nele fecha a janela -->
+  <div class="modal" id="auth-modal" role="dialog" aria-modal="true" aria-label="Entrar ou criar conta">
+    <!-- role="dialog" + aria-modal: leitores de tela entendem que é uma janela por cima da página -->
+    <button type="button" class="btn-close" id="auth-close" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Abas "Login" / "Cadastre-se" no topo da janela -->
+    <div class="mode-tabs" id="mode-tabs">
+      <button type="button" class="mode-tab" data-mode="login">Login</button>
+      <button type="button" class="mode-tab" data-mode="signup">Cadastre-se</button>
+    </div>
+
+    <!-- Caixa de erro compartilhada pelas telas (ex: "E-mail ou senha inválidos.") -->
+    <div class="alert-error" id="auth-error" role="alert" hidden></div>
+
+    <!-- ---------- Tela 1: LOGIN ---------- -->
+    <div data-content="login">
+      <form class="auth-form" data-auth-form="login">
+        <div class="form-heading">
+          <h2>Que bom ter você de volta</h2>
+          <p>Entre para continuar seu corre.</p>
+        </div>
+        <!-- autocomplete ajuda o navegador / gerenciador de senhas a preencher os campos certos -->
+        <input required type="email" name="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" />
+        <input required type="password" name="password" placeholder="Senha" aria-label="Senha"
+          autocomplete="current-password" />
+        <button type="submit" class="btn-submit">Entrar</button>
+        <button type="button" class="switch-to-signup" id="btn-switch-to-signup">Ainda não tem conta?
+          <span>Cadastre-se</span></button>
+      </form>
+    </div>
+
+    <!-- ---------- Tela 2: ESCOLHA DO TIPO DE CONTA ---------- -->
+    <div data-content="signup-choice">
+      <button type="button" class="back-btn" id="btn-back-to-login"><svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path> <!-- seta para a esquerda -->
+          <path d="M19 12H5"></path>
+        </svg>Voltar</button>
+      <h2 class="choice-title">Como você quer usar a BIKO?</h2>
+      <div class="choice-list">
+        <!-- data-role diz ao JS qual tipo de conta foi escolhido -->
+        <button type="button" class="choice-btn" data-role="usuario">
+          <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="5"></circle> <!-- ícone de pessoa -->
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg></span>
+          <span><strong class="choice-title-sm">Usuário</strong><small class="choice-text">Quero contratar um
+              serviço</small></span>
+        </button>
+        <button type="button" class="choice-btn" data-role="biqueiro">
+          <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <!-- ícone de capacete de obra -->
+              <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"></path>
+              <path d="M10 10V8a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v2"></path>
+              <path d="M4 15v-3a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v3"></path>
+            </svg></span>
+          <span><strong class="choice-title-sm">Biqueiro</strong><small class="choice-text">Quero oferecer meu
+              trabalho</small></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ---------- Tela 3: FORMULÁRIO DE CADASTRO ---------- -->
+    <div data-content="signup-form">
+      <form class="auth-form" data-auth-form="signup">
+        <div class="form-heading">
+          <h2 id="signup-heading">Cadastro</h2>
+          <p>Comece agora, é rápido e simples.</p>
+        </div>
+        <input required type="text" name="name" placeholder="Nome completo" aria-label="Nome completo"
+          autocomplete="name" maxlength="100" />
+        <input required type="email" name="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" />
+        <input required type="password" name="password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha"
+          autocomplete="new-password" minlength="6" />
+        <!-- minlength="6": o navegador já avisa se a senha for curta (a API confere de novo) -->
+        <input required type="text" name="documento" placeholder="CPF (documento)" aria-label="CPF"
+          inputmode="numeric" maxlength="14" />
+        <!-- inputmode="numeric": no celular abre o teclado de números. maxlength 14 = "000.000.000-00" -->
+
+        <!-- Campos que só aparecem para BIQUEIRO (o JS mostra/esconde e liga/desliga o "required") -->
+        <div class="biqueiro-fields" id="biqueiro-fields" hidden>
+          <select name="profissao" aria-label="Sua profissão">
+            <option value="">Sua profissão</option>
+            <option>Eletricista</option>
+            <option>Pedreiro</option>
+            <option>Encanador</option>
+            <option>Pintor</option>
+            <option>Faxineiro</option>
+            <option>Cuidador</option>
+            <option>Tutor de pets</option>
+            <option>Ar-condicionado</option>
+            <option>Marceneiro</option>
+            <option>Calheiro</option>
+            <option>Limpeza de estofados</option>
+            <option>Técnico de informática</option>
+          </select>
+          <input type="number" name="anos_experiencia" placeholder="Anos de experiência" aria-label="Anos de experiência"
+            min="0" max="70" step="1" />
+        </div>
+
+        <label class="add-photo doc-photo-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M18 22H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.93a2 2 0 0 0 1.66-.9l.82-1.2a2 2 0 0 1 1.66-.9h3.86a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3">
+            </path>
+            <circle cx="12" cy="13" r="3"></circle>
+            <path d="M16 19h6"></path>
+            <path d="M19 16v6"></path>
+          </svg>
+          <span data-doc-photo-label>Adicionar foto do documento</span>
+          <input type="file" name="foto_documento" accept="image/jpeg,image/png,image/webp,image/gif" required />
+          <!-- A foto do documento é guardada numa pasta PRIVADA do servidor (não vira link público) -->
+        </label>
+        <button type="submit" class="btn-submit">Criar minha conta</button>
+      </form>
+    </div>
+  </div>
+</div>

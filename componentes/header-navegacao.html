@@ -1,0 +1,91 @@
+<!-- ============================= HEADER ============================= -->
+<!--
+  componentes/header-navegacao.html
+  Barra fixa no topo: logo do tucano + nome BIKO, abas de navegação (desktop),
+  botão "Entrar" e botão de menu (hambúrguer) que abre a navegação no celular.
+  Estilos: css/header-navegacao.css | Comportamento: js/header-navegacao.js
+-->
+<header class="biko-header">
+  <div class="header-inner">
+    <!-- type="button" evita que o botão se comporte como "enviar formulário" -->
+    <button type="button" class="logo" id="logo-btn" aria-label="BIKO - voltar para a página inicial">
+      <svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Aqui, a tag svg descreve o HEADER que temos no site (botoes de página inicial, upload, feed e histórico.)-->
+        <!-- (Na prática, este svg desenha o tucano da logo: um tucano-toco de perfil, empoleirado e inclinado,
+             com bico enorme, papo claro e olho azul. Cada forma abaixo é uma parte do corpo, desenhada de trás
+             para frente: o que vem depois fica POR CIMA do que veio antes.) -->
+        <path d="M84 246 L106 262 L60 318 L46 310 Z" fill="#0F2547" />
+        <!-- PATH é elemento dentro de svg, funciona como uma espécie de "caneta mágica" que descreve o que tem que aparecer na tela, por iosso sao coordendas -->
+        <!-- (M = mover a caneta até o ponto; L = linha reta até o ponto; Q = curva; Z = fechar a forma. Este path é a cauda longa, apontando para baixo.) -->
+        <ellipse cx="130" cy="185" rx="56" ry="88" transform="rotate(25 130 185)" fill="#16305C" />
+        <!-- Ellipse indica que é uma elipse, ou seja, parecida com um círculo mas nao totalmente arredondada. Assim, declaramos o espaço que quieremos nossa elipse utilizando cx, cy, etc, criando entao "pontos em um gráfico". -->
+        <!-- (cx/cy = centro; rx/ry = "raio" na horizontal e na vertical. Esta elipse é o corpo; transform="rotate(25 ...)" gira 25 graus para o corpo ficar inclinado, como na foto.) -->
+        <ellipse cx="97" cy="252" rx="13" ry="8" transform="rotate(-50 97 252)" fill="#FBF8F2" /> <!-- mancha clara na base da cauda -->
+        <ellipse cx="110" cy="262" rx="11" ry="7" transform="rotate(-50 110 262)" fill="#F4801E" /> <!-- mancha laranja embaixo da cauda (na foto é vermelha) -->
+        <ellipse cx="116" cy="196" rx="34" ry="66" transform="rotate(25 116 196)" fill="#0F2547" /> <!-- asa, num azul mais escuro que o corpo -->
+        <circle cx="162" cy="96" r="42" fill="#16305C" />
+        <!-- Parecido com a elipse, o círculo também precisa de coordendas para aparecer na tela, que depois serao pintadas pelo PATH -->
+        <!-- (Este círculo é a cabeça; r = raio. A cor vem do atributo fill.) -->
+        <path d="M190 104 Q198 140 178 168 Q160 182 140 170 Q156 150 150 118 Q164 108 190 104 Z" fill="#FBF8F2" /> <!-- papo/garganta clara -->
+        <ellipse cx="180" cy="84" rx="15" ry="14" fill="#F4801E" /> <!-- pele laranja em volta do olho -->
+        <circle cx="180" cy="84" r="9.5" fill="#2F5FA8" /> <!-- anel azul do olho -->
+        <circle cx="180" cy="84" r="4.5" fill="#0F2547" /> <!-- pupila -->
+        <circle cx="182" cy="82" r="1.6" fill="#fff" /> <!-- brilho do olho -->
+        <path d="M190 64 Q250 50 288 88 Q296 100 288 110 Q240 96 194 102 Z" fill="#F4801E" /> <!-- bico (parte de cima), grande e curvado -->
+        <path d="M194 102 Q240 96 288 110 Q262 126 196 118 Z" fill="#F7A257" /> <!-- bico (parte de baixo), num laranja mais claro -->
+        <path d="M202 70 Q246 60 276 82" stroke="#F7A257" stroke-width="5" fill="none" stroke-linecap="round" />
+        <!-- (stroke = só o contorno, sem preenchimento: é o reflexo de luz no bico) -->
+        <path d="M270 80 Q290 88 292 102 Q290 112 284 114 Q278 104 266 102 Z" fill="#0F2547" /> <!-- ponta escura do bico -->
+        <path d="M186 64 Q192 60 197 64 L198 118 Q192 121 188 116 Z" fill="#0F2547" /> <!-- faixa escura na base do bico -->
+        <rect x="128" y="250" width="9" height="34" rx="4" fill="#16305C" /> <!-- perna de trás (rx arredonda os cantos) -->
+        <rect x="147" y="244" width="9" height="36" rx="4" fill="#16305C" /> <!-- perna da frente -->
+        <ellipse cx="132" cy="286" rx="13" ry="6" fill="#2F5FA8" /> <!-- pé de trás (tucanos têm pés azulados) -->
+        <ellipse cx="152" cy="282" rx="13" ry="6" fill="#2F5FA8" /> <!-- pé da frente -->
+      </svg>
+      BIKO<span class="dot">.</span>
+      <!-- Aqui, finalizamos o header e já incluímos a logo e nome no canto superior esquerdo -->
+    </button>
+
+    <!-- Navegação para telas largas (escondida no celular pelo CSS) -->
+    <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal">
+      <button type="button" class="tab-btn active" data-tab="Página Inicial" aria-current="page">Página Inicial</button>
+      <!-- Botao de página inicial -->
+      <button type="button" class="tab-btn" data-tab="Upload">Upload</button> <!-- Botao de Upload -->
+      <button type="button" class="tab-btn" data-tab="Feed">Feed</button> <!-- Botao de Feed local -->
+      <button type="button" class="tab-btn" data-tab="Histórico">Histórico</button> <!-- Botao de Histórico -->
+      <!-- data-tab guarda o nome da aba; o JavaScript lê esse valor para saber qual painel abrir -->
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn-entrar" id="btn-entrar">Entrar</button> <!-- Botao de entrar -->
+      <!-- (Depois do login, o texto vira o primeiro nome da pessoa e o clique passa a oferecer "Sair") -->
+      <button type="button" class="btn-menu" id="btn-menu" aria-label="Abrir menu" aria-expanded="false"
+        aria-controls="mobile-nav">
+        <!-- aria-expanded avisa leitores de tela se o menu está aberto (true) ou fechado (false) -->
+        <svg id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Line indica que é linha, assim necessita de pontos no grid imaginário para que funcione. Declaranmos esses pontos para que o botao apareca no lugar desejado da tela. -->
+          <!-- (x1,y1 = início da linha; x2,y2 = fim. As 3 linhas formam o ícone "hambúrguer".) -->
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+        <svg id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+          <!-- Ícone "X" (fechar), que aparece no lugar do hambúrguer quando o menu está aberto -->
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <!-- Acabamos de descrever o botao de login e cadastro - tudo front-end que está mostrando o estilo, cor e tamanho do pop-up depois de clicar no botao.-->
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Navegação principal (celular)">
+    <!-- Navegaçao mobile - o site nao desformata quando acessado em telas menores do que a de um desktop.-->
+    <button type="button" class="mobile-tab-btn active" data-tab="Página Inicial">Página Inicial</button>
+    <button type="button" class="mobile-tab-btn" data-tab="Upload">Upload</button>
+    <button type="button" class="mobile-tab-btn" data-tab="Feed">Feed</button>
+    <button type="button" class="mobile-tab-btn" data-tab="Histórico">Histórico</button>
+  </nav>
+</header>

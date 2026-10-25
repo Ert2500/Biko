@@ -1,0 +1,51 @@
+<!--
+  css/folhagem.svg — estampa de folhas tropicais usada no fundo do site
+  (tudo, menos o hero). É um "azulejo" de 420x420 que o CSS repete lado a
+  lado (background-repeat), então as folhas que saem por uma borda voltam
+  pela borda oposta e a emenda não aparece.
+  As folhas são bem transparentes (fill-opacity baixo) de propósito: são
+  só uma textura, o conteúdo por cima precisa continuar legível.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <defs>
+    <!-- Molde de UMA folha (ponta para cima, centro em 0,0). Ela é reaproveitada
+         várias vezes com <use>, mudando posição, giro e tamanho. -->
+    <g id="folha">
+      <path d="M0 -70 C34 -46 36 34 0 70 C-36 34 -34 -46 0 -70 Z" /> <!-- contorno da folha -->
+      <path d="M0 -62 L0 66" stroke-width="3" fill="none" /> <!-- nervura central -->
+    </g>
+    <!-- Molde de uma folha de palmeira: um talo curvo com folíolos (as "tirinhas") dos dois lados -->
+    <g id="palma" fill="none" stroke-linecap="round">
+      <path d="M0 0 Q60 -20 130 -10" stroke-width="4" /> <!-- talo -->
+      <path d="M20 -6 L8 -40 M40 -11 L30 -50 M60 -14 L54 -56 M80 -14 L78 -56 M100 -13 L102 -50 M120 -11 L126 -40
+               M20 -6 L10 26 M40 -11 L34 32 M60 -14 L58 36 M80 -14 L84 36 M100 -13 L108 30 M120 -11 L130 18"
+        stroke-width="7" /> <!-- folíolos -->
+    </g>
+  </defs>
+
+  <!-- fill/stroke definidos aqui valem para as folhas lá dentro (que não têm cor própria) -->
+  <g fill="#3F6A33" stroke="#3F6A33" fill-opacity="0.09" stroke-opacity="0.12">
+    <use href="#folha" transform="translate(70 80) rotate(-35)" />
+    <use href="#folha" transform="translate(300 60) rotate(40) scale(0.7)" />
+    <use href="#folha" transform="translate(200 230) rotate(15) scale(1.15)" />
+    <use href="#folha" transform="translate(40 330) rotate(60) scale(0.8)" />
+    <use href="#folha" transform="translate(370 300) rotate(-20) scale(0.9)" />
+    <!-- Cópias "do outro lado" das folhas que passam da borda, para a emenda do azulejo não aparecer -->
+    <use href="#folha" transform="translate(460 330) rotate(60) scale(0.8)" />
+    <use href="#folha" transform="translate(-50 300) rotate(-20) scale(0.9)" />
+  </g>
+
+  <!-- Folhas de palmeira num verde um pouco mais claro -->
+  <g stroke="#5E8A40" stroke-opacity="0.11">
+    <use href="#palma" transform="translate(110 170) rotate(-25)" />
+    <use href="#palma" transform="translate(250 400) rotate(-50) scale(0.8)" />
+    <use href="#palma" transform="translate(250 -20) rotate(-50) scale(0.8)" /> <!-- cópia da de cima, na borda de cima -->
+  </g>
+
+  <!-- Algumas folhas pequenas em laranja, lembrando as folhas coloridas do hero e o bico do tucano -->
+  <g fill="#F4801E" stroke="#F4801E" fill-opacity="0.07" stroke-opacity="0.08">
+    <use href="#folha" transform="translate(330 170) rotate(70) scale(0.45)" />
+    <use href="#folha" transform="translate(130 390) rotate(-60) scale(0.4)" />
+    <use href="#folha" transform="translate(130 -30) rotate(-60) scale(0.4)" />
+  </g>
+</svg>

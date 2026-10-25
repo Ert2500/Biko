@@ -1,0 +1,5 @@
+node_modules/
+biko.db
+biko.db-wal
+biko.db-shm
+uploads/

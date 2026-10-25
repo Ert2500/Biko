@@ -1,0 +1,57 @@
+/* ==================================================================
+   css/workspace-paineis.css
+   Área das abas Upload / Feed / Histórico (o "workspace") — index.html
+   Só um painel aparece por vez: o JS coloca a classe "active" nele.
+   ================================================================== */
+
+/* ============================== WORKSPACE ========================== */
+.workspace {
+  flex: 1; /* estica até o rodapé quando o painel aberto é curto */
+  /* Antes era bege sólido (var(--section-bg)), que escondia o fundo.
+     Agora é transparente: os painéis ficam sobre a estampa de folhas. */
+  background: transparent;
+  padding: 56px 20px;
+  scroll-margin-top: 72px; /* ao rolar até aqui, desconta a altura do header fixo */
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    padding: 56px 32px;
+  }
+}
+
+.workspace-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Todos os painéis começam escondidos... */
+[data-panel] {
+  display: none;
+}
+
+/* ...e só o ativo aparece, com a animação de subida (fadeUp, em base-variaveis.css) */
+[data-panel].active {
+  display: block;
+  opacity: 0;
+  animation: fadeUp 0.4s ease forwards;
+}
+
+/* Dentro do Upload: formulário OU tela de sucesso */
+[data-panel="upload"] [data-view] {
+  display: none;
+}
+
+[data-panel="upload"] [data-view].active {
+  display: block;
+}
+
+/* Título dos painéis (antes era um style="" direto no HTML) */
+.panel-title {
+  font-size: 1.875rem;
+}
+
+/* Título com espaço embaixo (usado no Feed, antes dos cards) */
+.panel-title-spaced {
+  margin-bottom: 32px;
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<!--
+  index.html — ESQUELETO da página do BIKO.
+
+  O conteúdo de verdade de cada parte fica em arquivos separados, dentro da
+  pasta "componentes/". Cada <div data-componente="..."> abaixo é um
+  "espaço reservado": o arquivo js/carregar-componentes.js busca o HTML
+  indicado e coloca no lugar da div quando a página abre.
+
+  IMPORTANTE: por usar fetch(), a página precisa ser aberta por um servidor
+  (http://biko.localhost:3000, depois de rodar "npm start" na pasta api/).
+  "biko.localhost" é o mesmo que "localhost": os navegadores mandam qualquer
+  nome terminado em .localhost para o próprio computador.
+  Abrindo o arquivo direto (file://) o navegador bloqueia o carregamento.
+-->
+
+<head> <!-- Aqui, estamos descrevendo o cabeçalho do código apenas. -->
+  <meta charset="UTF-8" /> <!-- Faz acentos e "ç" aparecerem corretamente -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- viewport: em celulares, usa a largura real da tela (sem "zoom out" automático) -->
+  <title>BIKO</title> <!-- Declaramos título -->
+  <meta name="description" content="BIKO - seu problema encontra quem resolve.">
+  <!-- Declaramos meta description - facilita nas buscas na WEB-->
+  <meta name="theme-color" content="#E8EEDC" /> <!-- Cor da barra do navegador no celular -->
+  <!-- Favicon: a "logo" que aparece na aba do navegador, ao lado do nome BIKO (pasta icones/).
+       O navegador usa o primeiro formato que entender: SVG (nítido em qualquer tamanho) ou PNG. -->
+  <link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icones/favicon-32.png" type="image/png" sizes="32x32">
+  <!-- Ícone usado quando alguém salva o site na tela inicial do iPhone/iPad -->
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- preconnect: já abre a conexão com o Google Fonts antes de precisar, deixando a fonte carregar mais rápido -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Este bloco declarou a fonte que vamos utilizar em nosso site - "Poppins" - e já definiu que o restante style será buscado nos arquivos CSS abaixo. -->
+
+  <!-- Estilos separados por parte do site (a ordem importa: base primeiro) -->
+  <link rel="stylesheet" href="css/base-variaveis.css"> <!-- cores, fontes e regras gerais -->
+  <link rel="stylesheet" href="css/header-navegacao.css"> <!-- barra do topo e menu -->
+  <link rel="stylesheet" href="css/inicio.css"> <!-- hero, "como funciona" e depoimentos -->
+  <link rel="stylesheet" href="css/workspace-paineis.css"> <!-- área das abas Upload/Feed/Histórico -->
+  <link rel="stylesheet" href="css/painel-upload.css"> <!-- formulário de novo pedido -->
+  <link rel="stylesheet" href="css/painel-feed.css"> <!-- cards de biqueiros e de pedidos -->
+  <link rel="stylesheet" href="css/painel-historico.css"> <!-- lista do histórico -->
+  <link rel="stylesheet" href="css/footer.css"> <!-- rodapé -->
+  <link rel="stylesheet" href="css/modais.css"> <!-- janelas de login/cadastro e perfil -->
+</head>
+
+<body>
+
+  <!-- ============================= HEADER ============================= -->
+  <!-- Arquivo: componentes/header-navegacao.html (logo, abas, botão Entrar e menu mobile) -->
+  <div data-componente="componentes/header-navegacao.html"></div>
+
+  <main>
+    <!-- =========================== VIEW: INICIAL ========================== -->
+    <!-- Tudo o que aparece na "Página Inicial" fica dentro desta div -->
+    <div id="view-inicial">
+      <!-- Arquivo: componentes/inicio-hero.html (título principal + mascote) -->
+      <div data-componente="componentes/inicio-hero.html"></div>
+      <!-- Arquivo: componentes/inicio-como-funciona.html (os 3 passos) -->
+      <div data-componente="componentes/inicio-como-funciona.html"></div>
+      <!-- Arquivo: componentes/inicio-depoimentos.html (avaliações de clientes) -->
+      <div data-componente="componentes/inicio-depoimentos.html"></div>
+    </div>
+    <!-- Fecha a div #view-inicial -->
+
+    <!-- =========================== VIEW: WORKSPACE ========================== -->
+    <!-- Área que aparece quando uma das abas Upload / Feed / Histórico é escolhida -->
+    <section class="workspace" id="view-workspace" hidden>
+      <div class="workspace-inner">
+        <!-- Arquivo: componentes/painel-upload-servico.html (formulário "O que precisa ser feito?") -->
+        <div data-componente="componentes/painel-upload-servico.html"></div>
+        <!-- Arquivo: componentes/painel-feed.html (biqueiros por perto / pedidos por perto) -->
+        <div data-componente="componentes/painel-feed.html"></div>
+        <!-- Arquivo: componentes/painel-historico.html (serviços e propostas da pessoa logada) -->
+        <div data-componente="componentes/painel-historico.html"></div>
+      </div>
+    </section>
+  </main>
+  <!-- Fecha o conteudo principal da pagina -->
+
+  <!-- Arquivo: componentes/footer.html (rodapé) -->
+  <div data-componente="componentes/footer.html"></div>
+
+  <!-- ============================ MODAIS (janelas) ============================ -->
+  <!-- Arquivo: componentes/modal-login-cadastro.html (login + cadastro de usuário/biqueiro) -->
+  <div data-componente="componentes/modal-login-cadastro.html"></div>
+  <!-- Arquivo: componentes/modal-perfil-biqueiro.html (perfil aberto pelo botão "Ver perfil") -->
+  <div data-componente="componentes/modal-perfil-biqueiro.html"></div>
+
+  <!-- Mensagem que só aparece se o JavaScript estiver desligado no navegador -->
+  <noscript>
+    <p style="padding:24px;text-align:center;">O BIKO precisa do JavaScript ativado para funcionar.</p>
+  </noscript>
+
+  <!--
+    Só UM script é carregado aqui. Ele monta a página com os componentes e,
+    em seguida, carrega os outros arquivos de js/ na ordem certa.
+    "defer" = só roda depois que o navegador terminou de ler este HTML.
+  -->
+  <script src="js/carregar-componentes.js" defer></script>
+
+</body>
+
+</html>

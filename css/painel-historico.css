@@ -1,0 +1,195 @@
+/* ==================================================================
+   css/painel-historico.css
+   Painel do Histórico — componentes/painel-historico.html
+   Cada pedido/proposta é um .history-item. Para quem contrata, as
+   propostas recebidas aparecem logo abaixo, numa .proposals-list.
+   ================================================================== */
+
+/* History panel */
+.history-wrap {
+  max-width: 768px;
+  margin: 0 auto;
+}
+
+.history-list {
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+/* NOVO: agrupa um pedido + as propostas dele */
+.history-group {
+  border-radius: 1rem;
+  background: var(--white-70);
+  overflow: hidden;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 1rem;
+  background: var(--white-70);
+  padding: 20px;
+}
+
+/* Dentro do grupo, o fundo branco já vem do .history-group */
+.history-group > .history-item {
+  background: transparent;
+}
+
+/* Bolinha com o ícone (check = concluído, relógio = em andamento) */
+.history-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.history-icon.done {
+  background: rgba(228, 177, 125, 0.35);
+  color: var(--dark);
+}
+
+.history-icon.pending {
+  /* Corrigido: o fundo era avermelhado (antiga cor coral) com ícone azul */
+  background: rgba(var(--coral-rgb), 0.15);
+  color: var(--coral);
+}
+
+.history-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.history-info {
+  min-width: 0; /* sem isso, textos longos estouram o flex */
+  flex: 1; /* ocupa todo o espaço que sobrar */
+}
+
+.history-info h3 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--dark);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-info p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: rgba(88, 93, 93, 0.55);
+}
+
+.history-status {
+  border-radius: 999px;
+  background: rgba(209, 203, 192, 0.55);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap; /* o selo não quebra em duas linhas */
+}
+
+/* Selo verde-azulado para "Aceita" / "Agendado" */
+.history-status.ok {
+  background: rgba(var(--coral-rgb), 0.2);
+}
+
+/* Selo apagado para "Recusada" */
+.history-status.muted {
+  opacity: 0.6;
+}
+
+/* ---------- Propostas recebidas (embaixo de cada pedido) ---------- */
+.proposals-list {
+  display: grid;
+  gap: 8px;
+  padding: 0 20px 20px 84px; /* 84px = alinha com o texto do pedido (ícone 48 + gap 16 + padding 20) */
+}
+
+@media (max-width: 520px) {
+  .proposals-list {
+    padding-left: 20px; /* no celular, sem recuo */
+  }
+}
+
+.proposal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  border-radius: 0.85rem;
+  background: rgba(209, 203, 192, 0.35);
+  padding: 12px 14px;
+  font-size: 0.85rem;
+}
+
+.proposal-row .proposal-info {
+  flex: 1;
+  min-width: 160px;
+}
+
+.proposal-row strong {
+  color: var(--dark);
+}
+
+.proposal-row .proposal-valor {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  color: var(--dark);
+  white-space: nowrap;
+}
+
+.proposal-row .proposal-msg {
+  display: block;
+  margin-top: 2px;
+  color: rgba(88, 93, 93, 0.7);
+  overflow-wrap: anywhere;
+}
+
+.proposals-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(88, 93, 93, 0.6);
+}
+
+/* Botões pequenos de ação ("Aceitar", "Marcar como concluído", "Entrar") */
+.btn-mini {
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+
+.btn-mini:hover {
+  background: var(--coral);
+}
+
+.btn-mini:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Caixa do visitante ("Entre para ver seu histórico") */
+.history-empty {
+  border-radius: 1rem;
+  background: var(--white-70);
+  padding: 28px;
+  text-align: center;
+}
+
+.history-empty .btn-mini {
+  margin-top: 14px;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+}
