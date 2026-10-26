@@ -1,13 +1,7 @@
-/* ============================================================
+
      js/estado-e-api.js
-     ESTADO GLOBAL DA SPA (equivalente ao Home.jsx original)
-     + endereço da API + funções de ajuda usadas por todos os
-     outros arquivos de js/.
-     ------------------------------------------------------------
-     Como todos os scripts são "clássicos" (sem import/export), as
-     constantes e funções declaradas aqui ficam visíveis para os
-     arquivos carregados depois dele.
-  ============================================================ */
+     ESTADO GLOBAL DA SPA
+
 const state = {
   activeTab: 'inicial', // aba aberta agora: 'inicial' | 'upload' | 'feed' | 'historico'
   authMode: 'login', // tela do modal de conta: 'login' | 'signup'
