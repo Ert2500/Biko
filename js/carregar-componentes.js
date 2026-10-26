@@ -1,7 +1,8 @@
-
-     js/carregar-componentes.js — MONTA A PÁGINA
+/*
+     js/carregar-componentes.js — MONTA A PÁGINA\
 // Ordem importa: estado-e-api.js primeiro (os outros usam o que ele define)
 // e inicializacao.js por último (ele "liga" o app).
+*/
 const SCRIPTS = [
   'js/estado-e-api.js', // estado global, endereço da API e funções de ajuda
   'js/header-navegacao.js', // abas, menu mobile e troca de telas
