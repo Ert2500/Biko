@@ -1,7 +1,7 @@
-
+/*
      js/estado-e-api.js
      ESTADO GLOBAL DA SPA
-
+*/
 const state = {
   activeTab: 'inicial', // aba aberta agora: 'inicial' | 'upload' | 'feed' | 'historico'
   authMode: 'login', // tela do modal de conta: 'login' | 'signup'
