@@ -1,9 +1,9 @@
-/* ============================================================
+/* 
      js/header-navegacao.js
      HEADER: abas (desktop e mobile), menu hambúrguer, botão
      Entrar/Sair e a troca entre a Página Inicial e o workspace.
      HTML: componentes/header-navegacao.html
-  ============================================================ */
+*/
 
 /* ------------------------------ HEADER ------------------------------ */
 const desktopBtns = document.querySelectorAll('#desktop-nav .tab-btn'); // abas do desktop
