@@ -1,14 +1,5 @@
-/* ============================================================
-     js/carregar-componentes.js — MONTA A PÁGINA
-     ------------------------------------------------------------
-     1) Procura no index.html todas as <div data-componente="...">.
-     2) Busca (fetch) o arquivo HTML de cada uma, todas ao mesmo tempo.
-     3) Troca cada div pelo HTML que veio do arquivo.
-     4) Só DEPOIS disso carrega os outros scripts, um de cada vez, na
-        ordem da lista SCRIPTS — porque eles procuram elementos (botões,
-        formulários...) que só existem depois do passo 3.
-  ============================================================ */
 
+     js/carregar-componentes.js — MONTA A PÁGINA
 // Ordem importa: estado-e-api.js primeiro (os outros usam o que ele define)
 // e inicializacao.js por último (ele "liga" o app).
 const SCRIPTS = [
