@@ -72,9 +72,11 @@ function htmlPedido(servico) {
   }).join('');
 
   // Botão para fechar o ciclo depois que o serviço foi feito
-  const concluirHtml = servico.status === 'agendado'
+  let concluirHtml = servico.status === 'agendado'
     ? `<div><button type="button" class="btn-mini" data-acao="concluir" data-id="${Number(servico.id)}">Marcar como concluído</button></div>`
     : '';
+  // 4ª entrega: serviço concluído -> avaliar o biqueiro (ou mostrar a nota já dada)
+  if (servico.status === 'concluido') concluirHtml = htmlAvaliacaoCliente(servico);
 
   return `<div class="history-group">
       ${linhaHistorico({
@@ -91,19 +93,57 @@ function htmlPedido(servico) {
     </div>`;
 }
 
+/* ---------------- Avaliações (4ª entrega) ---------------- */
+// Mostra a avaliação já feita ou o formulário de 1 a 5 estrelas
+function htmlAvaliacaoCliente(servico) {
+  const id = Number(servico.id);
+  if (servico.avaliacao) {
+    const a = servico.avaliacao;
+    return `<div class="avaliacao-feita">
+        <span>Sua avaliação:</span>
+        <span class="review-stars" aria-label="Nota ${Number(a.nota)} de 5">${estrelasTexto(a.nota)}</span>
+        ${a.comentario ? `<span class="proposal-msg">"${escaparHtml(a.comentario)}"</span>` : ''}
+      </div>`;
+  }
+  const aceita = servico.propostas.find((p) => p.status === 'aceita');
+  const nome = aceita ? aceita.biqueiro_nome.split(' ')[0] : 'o biqueiro';
+  // Estrelas feitas com <input type="radio">: funcionam com teclado (setas) e leitores de tela
+  const estrelas = [5, 4, 3, 2, 1].map((n) => `
+      <input type="radio" id="nota-${id}-${n}" name="nota" value="${n}" />
+      <label for="nota-${id}-${n}" title="${n} estrela${n > 1 ? 's' : ''}"><span class="sr-only">${n} estrela${n > 1 ? 's' : ''}</span>★</label>`).join('');
+  return `<form class="avaliacao-form" data-service-id="${id}" novalidate>
+      <fieldset>
+        <legend>Como foi o serviço de ${escaparHtml(nome)}?</legend>
+        <div class="estrelas-input">${estrelas}</div>
+      </fieldset>
+      <textarea name="comentario" rows="2" maxlength="300" placeholder="Comentário (opcional)" aria-label="Comentário sobre o serviço"></textarea>
+      <div class="alert-error" role="alert" hidden></div>
+      <button type="submit" class="btn-mini">Enviar avaliação</button>
+    </form>`;
+}
+
 /* ---------------- Visão do BIQUEIRO (propostas enviadas) ---------------- */
 function htmlPropostaEnviada(p) {
   const local = [p.servico_cidade, p.servico_estado].filter(Boolean).join(' - ');
   const subtitulo = [`Cliente: ${p.cliente_nome}`, formatarReais(p.valor), local, formatarData(p.created_at)].filter(Boolean).join(' · ');
   let status = STATUS_PROPOSTA[p.status] || p.status;
   if (p.status === 'aceita' && p.servico_status === 'concluido') status = 'Concluído';
-  return linhaHistorico({
+  const linha = linhaHistorico({
     titulo: p.servico_titulo,
     subtitulo,
     status,
     statusClasse: p.status === 'aceita' ? 'ok' : (p.status === 'recusada' ? 'muted' : ''),
     concluido: p.status === 'aceita',
   });
+  // 4ª entrega: o biqueiro vê a avaliação que recebeu do cliente
+  if (!p.avaliacao) return linha;
+  return `<div class="history-group">${linha}
+      <div class="proposals-list"><div class="avaliacao-feita">
+        <span>Avaliação do cliente:</span>
+        <span class="review-stars" aria-label="Nota ${Number(p.avaliacao.nota)} de 5">${estrelasTexto(p.avaliacao.nota)}</span>
+        ${p.avaliacao.comentario ? `<span class="proposal-msg">"${escaparHtml(p.avaliacao.comentario)}"</span>` : ''}
+      </div></div>
+    </div>`;
 }
 
 // Título pequeno separando as seções (usado quando o biqueiro também publicou pedidos)
@@ -182,6 +222,7 @@ historyList.addEventListener('click', async (e) => {
   btn.disabled = true;
   try {
     await apiFetch(rotas[acao], { method: 'PATCH' });
+    mostrarAviso(acao === 'aceitar' ? 'Proposta aceita! O serviço foi agendado.' : 'Serviço concluído! Que tal avaliar o biqueiro?');
     loadHistorico(); // recarrega a lista com os status novos
   } catch (err) {
     btn.disabled = false;
@@ -191,6 +232,43 @@ historyList.addEventListener('click', async (e) => {
       showAuthError('Sua sessão expirou. Faça login novamente.');
       return;
     }
-    alert(err.message);
+    mostrarAviso(err.message, 'erro'); // 4ª entrega: aviso na tela em vez de alert()
+  }
+});
+
+// 4ª entrega: envio da avaliação (delegação: um único ouvinte para todos os formulários)
+historyList.addEventListener('submit', async (e) => {
+  const form = e.target.closest('.avaliacao-form');
+  if (!form) return;
+  e.preventDefault();
+  const erroBox = form.querySelector('.alert-error');
+  const escolhida = form.querySelector('input[name="nota"]:checked');
+  if (!escolhida) {
+    erroBox.textContent = 'Escolha de 1 a 5 estrelas antes de enviar.';
+    erroBox.hidden = false;
+    return;
+  }
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  erroBox.hidden = true;
+  try {
+    await apiFetch(`/api/services/${form.dataset.serviceId}/avaliar`, {
+      method: 'POST',
+      json: { nota: Number(escolhida.value), comentario: form.querySelector('[name="comentario"]').value },
+    });
+    mostrarAviso('Obrigado pela avaliação!');
+    loadHistorico();
+  } catch (err) {
+    if (err.status === 401) {
+      encerrarSessaoLocal();
+      requireAuthOrPrompt(() => selectTab('historico'));
+      showAuthError('Sua sessão expirou. Faça login novamente.');
+      return;
+    }
+    erroBox.textContent = err.message;
+    erroBox.hidden = false;
+    btn.disabled = false;
+    btn.textContent = 'Enviar avaliação';
   }
 });

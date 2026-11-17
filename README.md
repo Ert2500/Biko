@@ -45,6 +45,7 @@ BIKO_app_separado/
 │   ├── footer.html                 rodapé
 │   ├── modal-login-cadastro.html   janela de login e cadastro
 │   └── modal-perfil-biqueiro.html  janela "Ver perfil"
+├── dados/municipios.json          coordenadas das 5.570 cidades (distância no Feed) e listas reserva de estados/cidades
 ├── icones/                         logo da aba do navegador (favicon: SVG, PNG, ICO e ícone de iPhone)
 ├── css/                            um arquivo de estilo por parte (mesmos nomes)
 ├── js/                             um arquivo de comportamento por parte
@@ -76,6 +77,11 @@ BIKO_app_separado/
 | POST | `/api/proposals` | sim (biqueiro) | Envia proposta (JSON: service_id, valor, mensagem) |
 | GET | `/api/proposals/mine` | sim | Propostas que eu (biqueiro) enviei |
 | PATCH | `/api/proposals/:id/aceitar` | sim (dono do pedido) | Aceita uma proposta (as outras viram recusadas) |
+| PATCH | `/api/auth/me` | sim | Edita apresentação (bio), estado e cidade — janela "Minha conta" |
+| GET | `/api/portfolio/mine` | sim | Fotos do portfólio do biqueiro logado |
+| POST | `/api/portfolio` | sim (biqueiro) | Envia uma foto ao portfólio (multipart: foto, legenda; máx. 8 fotos) |
+| DELETE | `/api/portfolio/:id` | sim (dono) | Apaga uma foto do portfólio |
+| POST | `/api/services/:id/avaliar` | sim (dono do pedido) | Avalia o biqueiro (nota 1 a 5 + comentário) depois de concluído |
 
 Rotas com login esperam o header `Authorization: Bearer <token>` (o token vem no login/cadastro).
 
@@ -85,3 +91,20 @@ Rotas com login esperam o header `Authorization: Bearer <token>` (o token vem no
 2. Biqueiro se cadastra, vê o pedido no **Feed** e envia uma proposta.
 3. Usuário vê a proposta no **Histórico** e clica em **Aceitar** → pedido fica "Agendado".
 4. Depois do serviço, o usuário clica em **Marcar como concluído**.
+5. Em seguida, o usuário dá de 1 a 5 estrelas (e um comentário) ao biqueiro.
+
+## Novidades da 4ª entrega
+
+- **Feed local de verdade:** cadastro pede estado e cidade; o Feed calcula a distância
+  entre as cidades (coordenadas em `dados/municipios.json`) e ordena do mais perto ao mais longe.
+  Botão **Usar minha localização** (GPS do navegador).
+- **Filtros no Feed:** busca por texto, categoria, distância máxima, ordenação e "Limpar filtros"
+  (tudo no navegador, sem recarregar). No celular, "Mais filtros" abre/fecha as opções extras.
+- **Portfólio com fotos:** o biqueiro envia/apaga fotos com legenda na janela **Minha conta**
+  (clique no seu nome, no topo).
+- **Avaliações:** nota de 1 a 5 estrelas após o serviço concluído; média e comentários aparecem no
+  card e no perfil do biqueiro.
+- **Avisos na tela:** mensagens de sucesso/erro no canto da tela no lugar dos `alert()`.
+
+> Se você já tinha um `biko.db` antigo, as tabelas e colunas novas são criadas sozinhas.
+> Contas antigas aparecem como "Local não informado" até a pessoa escolher a cidade em **Minha conta**.

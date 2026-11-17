@@ -5,6 +5,7 @@
 */
 const SCRIPTS = [
   'js/estado-e-api.js', // estado global, endereço da API e funções de ajuda
+  'js/localidades.js', // 4ª entrega: estados/cidades, distância entre cidades e geolocalização
   'js/header-navegacao.js', // abas, menu mobile e troca de telas
   'js/inicio.js', // animações do "Como funciona" e depoimentos
   'js/painel-upload.js', // formulário de novo pedido (+ estados/cidades do IBGE)
@@ -12,6 +13,7 @@ const SCRIPTS = [
   'js/painel-historico.js', // pedidos, propostas recebidas/enviadas
   'js/modal-login-cadastro.js', // login, cadastro e sessão
   'js/modal-perfil-biqueiro.js', // janela "Ver perfil"
+  'js/modal-minha-conta.js', // 4ª entrega: janela "Minha conta" (perfil, portfólio, sair)
   'js/inicializacao.js', // primeira tela + restaura login salvo
 ];
 

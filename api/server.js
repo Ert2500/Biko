@@ -5,7 +5,13 @@
 // cada operação de "salvar" ou "buscar" vira uma consulta SQL de verdade
 // no arquivo biko.db (gerenciado pelo db.js).
 //
-// NOVO nesta versão (v2):
+// NOVO na 4ª entrega (v3):
+//   - Cidade e estado no cadastro (Feed local por distância).
+//   - Portfólio com fotos dos trabalhos do biqueiro (tabela `portfolio`).
+//   - Avaliações de 1 a 5 estrelas após o serviço concluído (tabela `reviews`).
+//   - Edição do perfil (bio, cidade e estado) pela janela "Minha conta".
+//
+// NOVO na versão anterior (v2):
 //   - As sessões (tokens de login) agora também ficam no banco (tabela
 //     `sessions`), com validade de 7 dias. Reiniciar o servidor NÃO desloga
 //     mais ninguém.
@@ -41,7 +47,8 @@ const FRONTEND_DIR = path.join(__dirname, '..'); // pasta do site (um nível aci
 const uploadsDir = path.join(__dirname, 'uploads');
 const servicosDir = path.join(uploadsDir, 'servicos');
 const documentosDir = path.join(uploadsDir, 'documentos');
-[uploadsDir, servicosDir, documentosDir].forEach((dir) => {
+const portfolioDir = path.join(uploadsDir, 'portfolio'); // fotos do portfólio (PÚBLICAS: aparecem no perfil)
+[uploadsDir, servicosDir, documentosDir, portfolioDir].forEach((dir) => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); // cria a pasta se ainda não existir
 });
 
@@ -68,6 +75,8 @@ function criarUpload(destino) {
 }
 const uploadServico = criarUpload(servicosDir);
 const uploadDocumento = criarUpload(documentosDir);
+const uploadPortfolio = criarUpload(portfolioDir);
+const MAX_FOTOS_PORTFOLIO = 8; // limite de fotos no portfólio de cada biqueiro
 
 // Erro com código HTTP embutido — facilita responder 400/403/404 no
 // "tratador de erros" lá no final do arquivo
@@ -86,6 +95,7 @@ const rota = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 app.use(cors()); // libera chamadas de outras origens (ex: Live Server na porta 5500)
 app.use(express.json({ limit: '100kb' })); // entende corpo JSON (com limite de tamanho)
 app.use('/uploads/servicos', express.static(servicosDir)); // fotos de pedidos são públicas
+app.use('/uploads/portfolio', express.static(portfolioDir)); // fotos do portfólio também são públicas
 
 // ---------------------------------------------------------------
 // Consultas preparadas (prepared statements)
@@ -99,8 +109,8 @@ const stmts = {
   findUserById: db.prepare('SELECT * FROM users WHERE id = ?'),
   findUserByDocument: db.prepare('SELECT id FROM users WHERE document_number = ?'),
   insertUser: db.prepare(`
-    INSERT INTO users (name, email, password_hash, role, document_number, document_photo, profissao, anos_experiencia)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO users (name, email, password_hash, role, document_number, document_photo, profissao, anos_experiencia, estado, cidade)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `),
   listUsers: db.prepare('SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC'),
 
@@ -113,6 +123,7 @@ const stmts = {
   // A subconsulta conta quantos serviços cada biqueiro já fechou.
   listBiqueiros: db.prepare(`
     SELECT users.id, users.name, users.profissao, users.anos_experiencia, users.bio, users.created_at,
+      users.estado, users.cidade,
       (SELECT COUNT(*) FROM proposals WHERE proposals.biqueiro_id = users.id AND proposals.status = 'aceita') AS servicos_fechados
     FROM users
     WHERE users.role = 'biqueiro'
@@ -163,7 +174,33 @@ const stmts = {
   findProposalByServiceAndBiqueiro: db.prepare('SELECT id FROM proposals WHERE service_id = ? AND biqueiro_id = ?'),
   acceptProposal: db.prepare("UPDATE proposals SET status = 'aceita' WHERE id = ?"),
   rejectOtherProposals: db.prepare("UPDATE proposals SET status = 'recusada' WHERE service_id = ? AND id <> ?"),
+  findAcceptedProposal: db.prepare("SELECT * FROM proposals WHERE service_id = ? AND status = 'aceita'"),
+
+  // Perfil (4ª entrega): bio, cidade e estado podem ser editados depois do cadastro
+  updateProfile: db.prepare('UPDATE users SET bio = ?, estado = ?, cidade = ? WHERE id = ?'),
+
+  // Portfólio (4ª entrega)
+  listPortfolioAll: db.prepare('SELECT id, biqueiro_id, foto, legenda, created_at FROM portfolio ORDER BY created_at DESC, id DESC'),
+  listPortfolioByBiqueiro: db.prepare('SELECT id, foto, legenda, created_at FROM portfolio WHERE biqueiro_id = ? ORDER BY created_at DESC, id DESC'),
+  countPortfolio: db.prepare('SELECT COUNT(*) AS total FROM portfolio WHERE biqueiro_id = ?'),
+  insertPortfolio: db.prepare('INSERT INTO portfolio (biqueiro_id, foto, legenda) VALUES (?, ?, ?)'),
+  findPortfolioById: db.prepare('SELECT * FROM portfolio WHERE id = ?'),
+  deletePortfolio: db.prepare('DELETE FROM portfolio WHERE id = ?'),
+
+  // Avaliações (4ª entrega). Do cliente mostramos só o primeiro nome.
+  listReviewsAll: db.prepare(`
+    SELECT reviews.id, reviews.biqueiro_id, reviews.nota, reviews.comentario, reviews.created_at, users.name AS cliente_nome
+    FROM reviews JOIN users ON users.id = reviews.cliente_id
+    ORDER BY reviews.created_at DESC, reviews.id DESC
+  `),
+  findReviewByService: db.prepare('SELECT nota, comentario, created_at FROM reviews WHERE service_id = ?'),
+  insertReview: db.prepare('INSERT INTO reviews (service_id, biqueiro_id, cliente_id, nota, comentario) VALUES (?, ?, ?, ?, ?)'),
 };
+
+// "Maria Souza" -> "Maria" (avaliações públicas não mostram o nome completo)
+function primeiroNome(nome) {
+  return String(nome || 'Cliente').trim().split(/\s+/)[0];
+}
 
 // Escolhe só os campos que podem ir pro navegador (nunca o hash da senha nem o CPF)
 function publicUser(user) {
@@ -174,6 +211,9 @@ function publicUser(user) {
     role: user.role,
     profissao: user.profissao || null,
     anos_experiencia: user.anos_experiencia || 0,
+    bio: user.bio || '',
+    estado: user.estado || null,
+    cidade: user.cidade || null,
   };
 }
 
@@ -321,6 +361,14 @@ app.post('/api/auth/register', uploadDocumento.single('foto_documento'), rota(as
 
   const roleFinal = role === 'biqueiro' ? 'biqueiro' : 'usuario';
 
+  // 4ª entrega: estado e cidade são obrigatórios — o Feed local usa essa
+  // informação para mostrar primeiro quem está mais perto
+  const estado = texto(req.body.estado, 2).toUpperCase();
+  const cidade = texto(req.body.cidade, 80);
+  if (!/^[A-Z]{2}$/.test(estado) || !cidade) {
+    return recusar(400, 'Informe o seu estado e a sua cidade.');
+  }
+
   // Campos extras do biqueiro (profissão e experiência). Para "usuario"
   // eles ficam vazios.
   let profissao = null;
@@ -345,7 +393,9 @@ app.post('/api/auth/register', uploadDocumento.single('foto_documento'), rota(as
     cpfLimpo,
     documentPhotoPath,
     profissao,
-    anosExperiencia
+    anosExperiencia,
+    estado,
+    cidade
   );
   const user = stmts.findUserById.get(result.lastInsertRowid);
 
@@ -399,6 +449,19 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
+// PATCH /api/auth/me — 4ª entrega: edita a apresentação (bio), o estado e
+// a cidade de quem está logado (janela "Minha conta")
+app.patch('/api/auth/me', requireAuth, (req, res) => {
+  const bio = texto(req.body.bio, 300);
+  const estado = texto(req.body.estado, 2).toUpperCase();
+  const cidade = texto(req.body.cidade, 80);
+  if (!/^[A-Z]{2}$/.test(estado) || !cidade) {
+    return res.status(400).json({ message: 'Informe o seu estado e a sua cidade.' });
+  }
+  stmts.updateProfile.run(bio || null, estado, cidade, req.user.id);
+  res.json({ message: 'Perfil atualizado!', user: publicUser(stmts.findUserById.get(req.user.id)) });
+});
+
 // GET /api/auth/users — lista de cadastros, só pra debug/desenvolvimento.
 // Ela expõe e-mails, então só existe quando NÃO estamos em produção
 // (rode com NODE_ENV=production pra desligar).
@@ -413,12 +476,60 @@ if (process.env.NODE_ENV !== 'production') {
 // (substitui a lista falsa que existia no app.js).
 // ---------------------------------------------------------------
 app.get('/api/biqueiros', (req, res) => {
+  // 4ª entrega: cada biqueiro vem com o portfólio (fotos) e as avaliações.
+  // Buscamos tudo em 3 consultas e agrupamos aqui (em vez de 2 consultas
+  // por biqueiro), o que mantém a rota rápida mesmo com muitos cadastros.
+  const portfolioPor = {};
+  stmts.listPortfolioAll.all().forEach((f) => {
+    (portfolioPor[f.biqueiro_id] = portfolioPor[f.biqueiro_id] || []).push({ id: f.id, foto: f.foto, legenda: f.legenda || '' });
+  });
+  const avaliacoesPor = {};
+  stmts.listReviewsAll.all().forEach((r) => {
+    (avaliacoesPor[r.biqueiro_id] = avaliacoesPor[r.biqueiro_id] || []).push({
+      cliente: primeiroNome(r.cliente_nome), nota: r.nota, comentario: r.comentario || '', created_at: r.created_at,
+    });
+  });
   const biqueiros = stmts.listBiqueiros.all().map((b) => ({
     ...b,
-    portfolio: [], // ainda não existe upload de portfólio
-    avaliacoes: [], // ainda não existe sistema de avaliações
+    portfolio: portfolioPor[b.id] || [],
+    avaliacoes: avaliacoesPor[b.id] || [],
   }));
   res.json(biqueiros);
+});
+
+// ---------------------------------------------------------------
+// Portfólio do biqueiro (4ª entrega)
+// ---------------------------------------------------------------
+// GET /api/portfolio/mine — fotos do biqueiro logado (janela "Minha conta")
+app.get('/api/portfolio/mine', requireAuth, (req, res) => {
+  res.json(stmts.listPortfolioByBiqueiro.all(req.user.id));
+});
+
+// POST /api/portfolio — envia uma foto (multipart: foto + legenda). Só biqueiro.
+app.post('/api/portfolio', requireAuth, uploadPortfolio.single('foto'), (req, res) => {
+  const recusar = (status, message) => {
+    if (req.file) fs.unlink(req.file.path, () => {}); // não deixa arquivo órfão
+    return res.status(status).json({ message });
+  };
+  if (req.user.role !== 'biqueiro') return recusar(403, 'Só biqueiros têm portfólio.');
+  if (!req.file) return recusar(400, 'Escolha uma foto do seu trabalho.');
+  if (stmts.countPortfolio.get(req.user.id).total >= MAX_FOTOS_PORTFOLIO) {
+    return recusar(409, `O portfólio aceita no máximo ${MAX_FOTOS_PORTFOLIO} fotos. Apague uma para enviar outra.`);
+  }
+  const legenda = texto(req.body.legenda, 80);
+  const foto = `/uploads/portfolio/${req.file.filename}`;
+  const result = stmts.insertPortfolio.run(req.user.id, foto, legenda || null);
+  res.status(201).json({ message: 'Foto adicionada ao portfólio!', foto: { id: result.lastInsertRowid, foto, legenda } });
+});
+
+// DELETE /api/portfolio/:id — apaga uma foto (só o dono)
+app.delete('/api/portfolio/:id', requireAuth, (req, res) => {
+  const item = stmts.findPortfolioById.get(req.params.id);
+  if (!item) return res.status(404).json({ message: 'Foto não encontrada.' });
+  if (item.biqueiro_id !== req.user.id) return res.status(403).json({ message: 'Você só pode apagar fotos do seu portfólio.' });
+  stmts.deletePortfolio.run(item.id);
+  fs.unlink(path.join(portfolioDir, path.basename(item.foto)), () => {}); // apaga o arquivo do disco
+  res.json({ message: 'Foto removida do portfólio.' });
 });
 
 // ---------------------------------------------------------------
@@ -477,6 +588,7 @@ app.get('/api/services/mine', requireAuth, (req, res) => {
   const services = stmts.listServicesByAuthor.all(req.user.id).map((s) => ({
     ...s,
     propostas: stmts.listProposalsByService.all(s.id),
+    avaliacao: stmts.findReviewByService.get(s.id) || null, // 4ª entrega: nota dada ao biqueiro
   }));
   res.json(services);
 });
@@ -558,7 +670,12 @@ app.post('/api/proposals', requireAuth, (req, res) => {
 
 // GET /api/proposals/mine — histórico do BIQUEIRO: propostas que ele enviou
 app.get('/api/proposals/mine', requireAuth, (req, res) => {
-  res.json(stmts.listProposalsByBiqueiro.all(req.user.id));
+  // 4ª entrega: nas propostas aceitas, mostra a avaliação recebida (se houver)
+  const propostas = stmts.listProposalsByBiqueiro.all(req.user.id).map((p) => ({
+    ...p,
+    avaliacao: p.status === 'aceita' ? (stmts.findReviewByService.get(p.service_id) || null) : null,
+  }));
+  res.json(propostas);
 });
 
 // PATCH /api/proposals/:id/aceitar — o dono do pedido escolhe uma proposta.
@@ -587,6 +704,34 @@ app.patch('/api/proposals/:id/aceitar', requireAuth, (req, res) => {
   res.json({ message: 'Proposta aceita! O serviço foi agendado.' });
 });
 
+// ---------------------------------------------------------------
+// POST /api/services/:id/avaliar — 4ª entrega
+// ---------------------------------------------------------------
+// Depois de marcar o serviço como concluído, quem contratou dá uma nota
+// de 1 a 5 ao biqueiro (e um comentário opcional). Uma avaliação por serviço.
+app.post('/api/services/:id/avaliar', requireAuth, (req, res) => {
+  const service = stmts.findServiceById.get(req.params.id);
+  if (!service) return res.status(404).json({ message: 'Serviço não encontrado.' });
+  if (service.author_id !== req.user.id) {
+    return res.status(403).json({ message: 'Só quem contratou o serviço pode avaliá-lo.' });
+  }
+  if (service.status !== 'concluido') {
+    return res.status(409).json({ message: 'Só é possível avaliar um serviço concluído.' });
+  }
+  if (stmts.findReviewByService.get(service.id)) {
+    return res.status(409).json({ message: 'Você já avaliou este serviço.' });
+  }
+  const nota = Number(req.body.nota);
+  if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
+    return res.status(400).json({ message: 'Escolha uma nota de 1 a 5 estrelas.' });
+  }
+  const aceita = stmts.findAcceptedProposal.get(service.id);
+  if (!aceita) return res.status(409).json({ message: 'Este serviço não tem um biqueiro contratado.' });
+  const comentario = texto(req.body.comentario, 300);
+  stmts.insertReview.run(service.id, aceita.biqueiro_id, req.user.id, nota, comentario || null);
+  res.status(201).json({ message: 'Obrigado pela avaliação!', avaliacao: { nota, comentario } });
+});
+
 // Qualquer outra rota começando com /api que não existe -> 404 em JSON
 // (sem isso o Express devolveria uma página HTML, e o front-end quebraria
 // ao tentar ler a resposta como JSON)
@@ -604,6 +749,7 @@ app.use('/css', express.static(path.join(FRONTEND_DIR, 'css')));
 app.use('/js', express.static(path.join(FRONTEND_DIR, 'js')));
 app.use('/componentes', express.static(path.join(FRONTEND_DIR, 'componentes')));
 app.use('/icones', express.static(path.join(FRONTEND_DIR, 'icones'))); // favicon (logo da aba do navegador)
+app.use('/dados', express.static(path.join(FRONTEND_DIR, 'dados'))); // 4ª entrega: coordenadas das cidades (Feed local)
 // Muitos navegadores pedem /favicon.ico sozinhos, mesmo sem <link> no HTML
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(FRONTEND_DIR, 'icones', 'favicon.ico')));
 app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(FRONTEND_DIR, 'index.html')));

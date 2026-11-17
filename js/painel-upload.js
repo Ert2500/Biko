@@ -23,75 +23,25 @@ showUploadView('form');
 const uploadErrorBox = document.getElementById('upload-error');
 
 /* ------------------------------------------------------------------
-   Estado -> Cidade em cascata, usando a API pública e gratuita do IBGE.
-   Não precisa de chave de API nem instalar nada — é só fetch mesmo.
-   Docs: https://servicodados.ibge.gov.br/api/docs/localidades
+   Estado -> Cidade em cascata. Desde a 4ª entrega, a lógica fica em
+   js/localidades.js e é reaproveitada pelo cadastro, pela janela
+   "Minha conta" e pelo filtro do Feed (antes ela existia só aqui).
 ------------------------------------------------------------------ */
-const IBGE_BASE = 'https://servicodados.ibge.gov.br/api/v1/localidades';
 const estadoSelect = document.getElementById('estado');
 const cidadeSelect = document.getElementById('cidade');
-let cidadesRequestId = 0; // número da última busca de cidades (evita mostrar a lista do estado errado)
-
-async function carregarEstados() {
-  try {
-    const res = await fetch(`${IBGE_BASE}/estados?orderBy=nome`);
-    if (!res.ok) throw new Error('IBGE indisponível'); // fetch não "estoura" sozinho em erro 500
-    const estados = await res.json(); // [{ id, sigla, nome, regiao: {...} }, ...]
-    estados.forEach((uf) => {
-      const opt = document.createElement('option'); // cria <option>
-      opt.value = uf.sigla; // o valor enviado é a sigla ("SP")...
-      opt.textContent = uf.nome; // ...e o texto visível é o nome ("São Paulo")
-      estadoSelect.appendChild(opt);
-    });
-  } catch (err) {
-    // Sem internet ou API do IBGE fora do ar — não trava o resto do formulário.
-    const opt = document.createElement('option');
-    opt.textContent = 'Não foi possível carregar os estados';
-    opt.disabled = true;
-    estadoSelect.appendChild(opt);
-  }
-}
-
-async function carregarCidades(uf) {
-  const requestId = ++cidadesRequestId; // numera esta busca
-  cidadeSelect.disabled = true;
-  cidadeSelect.innerHTML = '<option value="">Carregando cidades...</option>';
-  try {
-    const res = await fetch(`${IBGE_BASE}/estados/${encodeURIComponent(uf)}/municipios?orderBy=nome`);
-    if (!res.ok) throw new Error('IBGE indisponível');
-    const cidades = await res.json(); // [{ id, nome, ... }, ...]
-    // Se a pessoa trocou de estado enquanto esta busca rodava, ignora o resultado antigo
-    if (requestId !== cidadesRequestId) return;
-    cidadeSelect.innerHTML = '<option value="">Cidade</option>';
-    cidades.forEach((cidade) => {
-      const opt = document.createElement('option');
-      opt.value = cidade.nome;
-      opt.textContent = cidade.nome;
-      cidadeSelect.appendChild(opt);
-    });
-    cidadeSelect.disabled = false; // libera a escolha
-  } catch (err) {
-    if (requestId !== cidadesRequestId) return;
-    cidadeSelect.innerHTML = '<option value="">Não foi possível carregar as cidades</option>';
-  }
-}
+const localUpload = ligarSeletoresLocal(estadoSelect, cidadeSelect);
 
 // Volta o select de cidade para o estado inicial (vazio e travado)
 function resetarCidades() {
-  cidadesRequestId++; // invalida qualquer busca que ainda esteja rodando
-  cidadeSelect.innerHTML = '<option value="">Cidade</option>';
-  cidadeSelect.disabled = true;
+  localUpload.limpar();
 }
 
-estadoSelect.addEventListener('change', () => {
-  if (estadoSelect.value) {
-    carregarCidades(estadoSelect.value);
-  } else {
-    resetarCidades();
-  }
-});
-
-carregarEstados();
+// 4ª entrega: o pedido já começa com a cidade de quem está logado
+// (a pessoa pode trocar, se o serviço for em outro lugar)
+function preencherLocalDoUsuarioNoUpload() {
+  const u = state.currentUser;
+  if (u && u.estado && !estadoSelect.value) localUpload.definir(u.estado, u.cidade);
+}
 const btnPublicarServico = document.getElementById('btn-publicar-servico');
 const btnPublicarLabel = document.getElementById('btn-publicar-label');
 
@@ -150,6 +100,7 @@ function limparFormularioUpload() {
   addPhotoLabel.textContent = 'Adicionar foto';
   resetarCidades();
   hideUploadError();
+  preencherLocalDoUsuarioNoUpload();
 }
 
 document.getElementById('btn-outro').addEventListener('click', () => {

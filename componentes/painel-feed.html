@@ -4,12 +4,75 @@
   Aba "Feed". O conteúdo muda conforme quem está logado:
     - visitante ou "usuario": cards dos biqueiros cadastrados (GET /api/biqueiros)
     - "biqueiro": pedidos abertos com botão de proposta (GET /api/services)
-  Os títulos abaixo são trocados pelo JS. Estilos: css/painel-feed.css
+  Os títulos abaixo são trocados pelo JS.
+  4ª entrega: barra de filtros (busca, categoria, distância e ordenação)
+  e distância real entre cidades (js/localidades.js). Estilos: css/painel-feed.css
   Comportamento: js/painel-feed.js
 -->
 <div data-panel="feed">
   <p class="section-eyebrow" id="feed-eyebrow">Feed local</p>
   <h2 class="how-title panel-title panel-title-spaced" id="feed-title">Biqueiros por perto</h2>
+  <!-- 4ª entrega: barra de filtros. Tudo é filtrado/ordenado no navegador,
+       sem recarregar a página nem chamar a API de novo (js/painel-feed.js). -->
+  <form class="feed-filtros" id="feed-filtros" role="search" aria-label="Filtrar o feed" novalidate>
+    <div class="filtro-linha">
+      <input type="search" id="filtro-busca" class="filtro-busca" placeholder="Buscar por nome, profissão ou serviço"
+        aria-label="Buscar no feed" autocomplete="off" maxlength="60" />
+      <select id="filtro-categoria" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        <option>Eletricista</option>
+        <option>Pedreiro</option>
+        <option>Encanador</option>
+        <option>Pintor</option>
+        <option>Faxineiro</option>
+        <option>Cuidador</option>
+        <option>Tutor de pets</option>
+        <option>Ar-condicionado</option>
+        <option>Marceneiro</option>
+        <option>Calheiro</option>
+        <option>Limpeza de estofados</option>
+        <option>Técnico de informática</option>
+      </select>
+      <!-- Só aparece no celular: mostra/esconde as outras linhas de filtro (economiza espaço na tela) -->
+      <button type="button" class="btn-mais-filtros" id="btn-mais-filtros" aria-expanded="false"
+        aria-controls="filtros-extras">Mais filtros</button>
+    </div>
+    <div class="filtros-extras" id="filtros-extras">
+    <div class="filtro-linha filtro-local">
+      <span class="filtro-rotulo" id="filtro-perto-rotulo">Perto de:</span>
+      <select id="filtro-estado" aria-label="Estado de referência para a distância">
+        <option value="">Estado</option>
+      </select>
+      <select id="filtro-cidade" disabled aria-label="Cidade de referência para a distância">
+        <option value="">Cidade</option>
+      </select>
+      <button type="button" class="btn-localizacao" id="btn-minha-localizacao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          <circle cx="12" cy="12" r="7"></circle>
+        </svg>
+        <span>Usar minha localização</span>
+      </button>
+    </div>
+    <div class="filtro-linha">
+      <select id="filtro-raio" aria-label="Distância máxima">
+        <option value="">Qualquer distância</option>
+        <option value="10">Até 10 km</option>
+        <option value="25">Até 25 km</option>
+        <option value="50">Até 50 km</option>
+        <option value="100">Até 100 km</option>
+      </select>
+      <select id="filtro-ordem" aria-label="Ordenar resultados">
+        <!-- as opções mudam conforme quem está vendo (usuário x biqueiro) — ver js/painel-feed.js -->
+      </select>
+      <button type="reset" class="btn-limpar-filtros" id="btn-limpar-filtros">Limpar filtros</button>
+    </div>
+    </div>
+  </form>
+  <!-- Resumo do resultado ("3 biqueiros encontrados...") — lido por leitores de tela quando muda -->
+  <p class="feed-resumo" id="feed-resumo" aria-live="polite"></p>
   <!-- Bolinha girando enquanto os dados chegam da API -->
   <div class="loading-wrap" id="loading-wrap" role="status" aria-label="Carregando">
     <div class="loading-spinner"></div>
