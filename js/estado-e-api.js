@@ -118,3 +118,32 @@ async function apiFetch(caminho, opcoes = {}) {
 function urlDaApi(caminho) {
   return caminho ? API_BASE + caminho : '';
 }
+
+/* ----------------------- AVISOS NA TELA (4ª entrega) ----------------------- */
+// Mostra uma mensagem curta no canto da tela que some sozinha depois de
+// alguns segundos ("toast"). Substitui os alert(), que travavam a página
+// até a pessoa clicar em OK. tipo: 'ok' (verde) ou 'erro' (vermelho).
+// A área tem role="status": leitores de tela também leem o aviso.
+function mostrarAviso(texto, tipo = 'ok') {
+  let area = document.getElementById('avisos');
+  if (!area) {
+    area = document.createElement('div');
+    area.id = 'avisos';
+    area.className = 'avisos';
+    area.setAttribute('role', 'status');
+    area.setAttribute('aria-live', 'polite');
+    document.body.appendChild(area);
+  }
+  const aviso = document.createElement('div');
+  aviso.className = `aviso aviso-${tipo === 'erro' ? 'erro' : 'ok'}`;
+  aviso.textContent = texto; // textContent: nunca interpreta HTML
+  area.appendChild(aviso);
+  setTimeout(() => aviso.classList.add('saindo'), 3800); // começa a sumir...
+  setTimeout(() => aviso.remove(), 4300); // ...e sai da página
+}
+
+// Estrelas em texto: 4 -> "★★★★☆" (usado no Feed, no perfil e no Histórico)
+function estrelasTexto(nota) {
+  const n = Math.max(0, Math.min(5, Math.round(Number(nota) || 0)));
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}

@@ -1,6 +1,6 @@
 {
   "name": "biko-api",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "API (backend) do app BIKO: cadastro, login, servicos, propostas e historico",
   "main": "server.js",
   "private": true,

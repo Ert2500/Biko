@@ -60,9 +60,11 @@ document.getElementById('logo-btn').addEventListener('click', () => selectTab('i
 btnMenu.addEventListener('click', () => setMenuOpen(!menuOpen)); // inverte: aberto <-> fechado
 
 // Botão "Entrar": se ninguém está logado, abre o login; se alguém está, oferece sair
+// 4ª entrega: logado, o botão abre a janela "Minha conta" (dados, perfil,
+// portfólio e o botão "Sair"). Antes um clique no nome já saía da conta.
 document.getElementById('btn-entrar').addEventListener('click', () => {
   if (state.currentUser) {
-    if (confirm(`Sair da conta de ${state.currentUser.name}?`)) logout();
+    abrirMinhaConta();
   } else {
     openAuthModal('login');
   }
@@ -88,6 +90,7 @@ function renderWorkspacePanel(tab) {
   // está logado no momento (usuário x biqueiro), então não dá pra usar
   // um cache simples como antes.
   if (tab === 'feed') loadFeed();
+  if (tab === 'upload') preencherLocalDoUsuarioNoUpload(); // 4ª entrega: cidade já preenchida
   // O Histórico também vem da API e muda a cada proposta/pedido novo
   if (tab === 'historico') loadHistorico();
 }

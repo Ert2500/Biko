@@ -15,6 +15,8 @@ const authTabs = document.querySelectorAll('.mode-tab'); // abas "Login" / "Cada
 const authErrorBox = document.getElementById('auth-error');
 const btnEntrar = document.getElementById('btn-entrar');
 const biqueiroFields = document.getElementById('biqueiro-fields'); // profissão + anos (só biqueiro)
+// 4ª entrega: estado e cidade no cadastro (cascata do js/localidades.js)
+const localCadastro = ligarSeletoresLocal(document.getElementById('cad-estado'), document.getElementById('cad-cidade'), { textoCidade: 'Sua cidade' });
 
 function showAuthError(message) { authErrorBox.textContent = message; authErrorBox.hidden = false; }
 function hideAuthError() { authErrorBox.hidden = true; }
@@ -35,6 +37,10 @@ function renderAuth() {
   const ehBiqueiro = state.authRole === 'biqueiro';
   biqueiroFields.hidden = !ehBiqueiro;
   biqueiroFields.querySelectorAll('select, input').forEach((campo) => { campo.required = ehBiqueiro; });
+  // Dica do campo de cidade muda conforme o tipo de conta
+  document.getElementById('cad-local-dica').textContent = ehBiqueiro
+    ? 'Cidade onde você atende: os clientes mais perto verão você primeiro.'
+    : 'Usamos sua cidade para mostrar os biqueiros mais perto de você.';
 }
 function switchAuthMode(next) { state.authMode = next; state.authRole = null; hideAuthError(); renderAuth(); }
 
@@ -93,6 +99,7 @@ function logout() {
     apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
   }
   encerrarSessaoLocal();
+  mostrarAviso('Você saiu da sua conta.');
   if (state.activeTab === 'upload') selectTab('inicial'); // não deixa "logado só na aparência"
   else atualizarPainelAtivo(); // Feed volta pra visão de visitante; Histórico mostra o convite
 }
@@ -100,7 +107,9 @@ function logout() {
 // Botão do header: "Entrar" ou o primeiro nome de quem está logado
 function updateHeaderAuthUI() {
   btnEntrar.textContent = state.currentUser ? state.currentUser.name.split(' ')[0] : 'Entrar';
-  btnEntrar.title = state.currentUser ? 'Clique para sair da conta' : ''; // dica ao passar o mouse
+  // 4ª entrega: com login, o botão abre a janela "Minha conta" (antes ele saía da conta direto)
+  btnEntrar.title = state.currentUser ? 'Abrir minha conta' : '';
+  btnEntrar.setAttribute('aria-label', state.currentUser ? `Minha conta (${state.currentUser.name})` : 'Entrar');
 }
 
 // Ao carregar a página, checa se já existe um token salvo (de uma sessão
@@ -196,8 +205,11 @@ document.querySelectorAll('#auth-modal [data-auth-form]').forEach((form) => {
       }
 
       setSession(body.token, body.user);
-      if (kind === 'signup') alert(`Conta criada com sucesso! Bem-vindo à BIKO, ${body.user.name.split(' ')[0]}.`);
+      // 4ª entrega: aviso discreto no canto da tela (antes era um alert(), que travava a página)
+      if (kind === 'signup') mostrarAviso(`Conta criada com sucesso! Bem-vindo à BIKO, ${body.user.name.split(' ')[0]}.`);
+      else mostrarAviso(`Olá, ${body.user.name.split(' ')[0]}! Você entrou na sua conta.`);
       form.reset();
+      if (kind === 'signup') localCadastro.limpar();
       if (docPhotoLabel) {
         docPhotoLabel.textContent = 'Adicionar foto do documento';
         docPhotoInput.closest('.doc-photo-field').classList.remove('has-file');

@@ -2,6 +2,7 @@
      js/modal-perfil-biqueiro.js
      BIQUEIRO PROFILE: preenche e abre a janela "Ver perfil" com os
      dados de um biqueiro do Feed (vindos de GET /api/biqueiros).
+     4ª entrega: cidade, portfólio com legendas e avaliações reais.
      HTML: componentes/modal-perfil-biqueiro.html
   ============================================================ */
 const profileOverlay = document.getElementById('profile-overlay');
@@ -18,7 +19,14 @@ function openBiqueiroProfile(b) {
   document.getElementById('profile-name').textContent = b.name || '';
   document.getElementById('profile-profissao').textContent = b.profissao || 'Biqueiro';
   document.getElementById('profile-experiencia').textContent = `${textoAnos(b.anos_experiencia)} de experiência`;
-  document.getElementById('profile-media').textContent = media > 0 ? media.toFixed(1) : 'Novo';
+  const qtd = (b.avaliacoes || []).length;
+  document.getElementById('profile-media').textContent = media > 0
+    ? `${media.toFixed(1).replace('.', ',')} · ${qtd} ${qtd === 1 ? 'avaliação' : 'avaliações'}`
+    : 'Novo';
+  // 4ª entrega: cidade onde o biqueiro atende
+  const localEl = document.getElementById('profile-local');
+  localEl.textContent = [b.cidade, b.estado].filter(Boolean).join(' - ');
+  localEl.hidden = !b.cidade;
 
   // Bio: só aparece se existir
   const bioEl = document.getElementById('profile-bio');
@@ -34,14 +42,28 @@ function openBiqueiroProfile(b) {
   skillsBlock.hidden = !habilidades.length;
 
   const portfolioBlock = document.getElementById('portfolio-block');
+  // 4ª entrega: fotos REAIS do portfólio, cada uma com a legenda escrita pelo biqueiro
   if (b.portfolio && b.portfolio.length) {
-    document.getElementById('portfolio-grid').innerHTML = b.portfolio.map((url) => `<img src="${escaparHtml(urlDaApi(url))}" alt="Trabalho do biqueiro" loading="lazy" />`).join('');
+    document.getElementById('portfolio-grid').innerHTML = b.portfolio.map((f) => `
+      <figure>
+        <img src="${escaparHtml(urlDaApi(f.foto))}" alt="${escaparHtml(f.legenda || 'Trabalho do biqueiro')}" loading="lazy" />
+        ${f.legenda ? `<figcaption>${escaparHtml(f.legenda)}</figcaption>` : ''}
+      </figure>`).join('');
     portfolioBlock.hidden = false;
   } else portfolioBlock.hidden = true;
 
   const reviewsBlock = document.getElementById('reviews-block');
   if (b.avaliacoes && b.avaliacoes.length) {
-    document.getElementById('reviews-list').innerHTML = b.avaliacoes.map((a) => `<div class="review-item"><div class="review-top"><strong>${escaparHtml(a.cliente || 'Cliente')}</strong><span class="review-score">${escaparHtml(a.nota ?? '')} ${starSvgSmall}</span></div><p class="review-comment">${escaparHtml(a.comentario || '')}</p></div>`).join('');
+    // 4ª entrega: avaliações REAIS (nota de 1 a 5, comentário e data)
+    document.getElementById('reviews-list').innerHTML = b.avaliacoes.map((a) => `
+      <div class="review-item">
+        <div class="review-top">
+          <strong>${escaparHtml(a.cliente || 'Cliente')}</strong>
+          <span class="review-score" aria-label="Nota ${Number(a.nota)} de 5"><span class="review-stars" aria-hidden="true">${estrelasTexto(a.nota)}</span></span>
+        </div>
+        ${a.comentario ? `<p class="review-comment">${escaparHtml(a.comentario)}</p>` : ''}
+        <span class="review-date">${escaparHtml(formatarData(a.created_at))}</span>
+      </div>`).join('');
     reviewsBlock.hidden = false;
   } else reviewsBlock.hidden = true;
 

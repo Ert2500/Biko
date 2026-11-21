@@ -135,6 +135,47 @@ addColumnIfMissing('services', 'status', "TEXT NOT NULL DEFAULT 'aberto'");
 // Situação da proposta: 'pendente' -> 'aceita' ou 'recusada'
 addColumnIfMissing('proposals', 'status', "TEXT NOT NULL DEFAULT 'pendente'");
 
+// 4ª entrega: cidade e estado de cada pessoa (usados pelo Feed local para
+// calcular a distância entre quem contrata e quem faz o serviço)
+addColumnIfMissing('users', 'estado', 'TEXT');
+addColumnIfMissing('users', 'cidade', 'TEXT');
+
+// ---------------------------------------------------------------
+// Tabela: portfolio (4ª entrega)
+// ---------------------------------------------------------------
+// Fotos de trabalhos já feitos pelo biqueiro, com uma legenda curta.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS portfolio (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    biqueiro_id INTEGER NOT NULL,
+    foto        TEXT NOT NULL,
+    legenda     TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (biqueiro_id) REFERENCES users(id) ON DELETE CASCADE
+  )
+`);
+
+// ---------------------------------------------------------------
+// Tabela: reviews (4ª entrega)
+// ---------------------------------------------------------------
+// Avaliação (nota de 1 a 5 + comentário) que o cliente dá ao biqueiro
+// depois que o serviço é concluído. service_id é UNIQUE: cada serviço
+// recebe no máximo UMA avaliação.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id  INTEGER NOT NULL UNIQUE,
+    biqueiro_id INTEGER NOT NULL,
+    cliente_id  INTEGER NOT NULL,
+    nota        INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
+    comentario  TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (service_id) REFERENCES services(id),
+    FOREIGN KEY (biqueiro_id) REFERENCES users(id),
+    FOREIGN KEY (cliente_id) REFERENCES users(id)
+  )
+`);
+
 // Índices deixam as buscas mais rápidas (como o índice remissivo de um
 // livro: em vez de ler a tabela inteira, o banco pula direto pro lugar certo).
 db.exec(`
@@ -142,6 +183,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_proposals_service ON proposals(service_id);
   CREATE INDEX IF NOT EXISTS idx_proposals_biqueiro ON proposals(biqueiro_id);
   CREATE INDEX IF NOT EXISTS idx_sessions_user     ON sessions(user_id);
+  CREATE INDEX IF NOT EXISTS idx_portfolio_biqueiro ON portfolio(biqueiro_id);
+  CREATE INDEX IF NOT EXISTS idx_reviews_biqueiro  ON reviews(biqueiro_id);
 `);
 
 // Faxina: apaga sessões vencidas toda vez que o servidor sobe

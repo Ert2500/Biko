@@ -97,6 +97,18 @@
           inputmode="numeric" maxlength="14" />
         <!-- inputmode="numeric": no celular abre o teclado de números. maxlength 14 = "000.000.000-00" -->
 
+        <!-- 4ª entrega: onde a pessoa mora / atende. O Feed local usa isso para calcular a distância.
+             As listas vêm do IBGE (ou do arquivo dados/municipios.json se o IBGE estiver fora do ar). -->
+        <div class="location-row signup-location">
+          <select id="cad-estado" name="estado" required aria-label="Seu estado">
+            <option value="">Estado</option>
+          </select>
+          <select id="cad-cidade" name="cidade" required disabled aria-label="Sua cidade">
+            <option value="">Sua cidade</option>
+          </select>
+        </div>
+        <p class="field-hint" id="cad-local-dica">Usamos sua cidade para mostrar quem está mais perto.</p>
+
         <!-- Campos que só aparecem para BIQUEIRO (o JS mostra/esconde e liga/desliga o "required") -->
         <div class="biqueiro-fields" id="biqueiro-fields" hidden>
           <select name="profissao" aria-label="Sua profissão">
