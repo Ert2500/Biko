@@ -26,7 +26,7 @@ O BIKO conecta quem precisa de um serviço (**usuário**) a quem faz o serviço 
 
 ## Como rodar
 
-1. Instale o Node.js (versão 18 ou mais nova) — nodejs.org
+1. Instale o Node.js (versão 22 ou mais nova) — nodejs.org
 2. No terminal, entre na pasta `api`:
    ```
    cd api
@@ -47,6 +47,29 @@ O BIKO conecta quem precisa de um serviço (**usuário**) a quem faz o serviço 
 > (componentes) com `fetch`, e o navegador bloqueia isso em arquivos locais (`file://`).
 
 O banco de dados (`api/biko.db`) é criado sozinho na primeira vez que o servidor liga, já vazio.
+
+### Acessar de outros aparelhos (notebook como servidor)
+
+**Na mesma rede Wi-Fi:** com o servidor ligado, libere a porta 3000 no firewall do Windows
+(uma vez só, num PowerShell aberto como administrador):
+
+```
+New-NetFirewallRule -DisplayName "BIKO 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+```
+
+Deixe o Wi-Fi como **rede privada** e abra `http://<IP do notebook>:3000` nos outros aparelhos
+(o IP aparece no comando `ipconfig`, ex: `192.168.1.10`). Nesse modo o botão
+**Usar minha localização** não funciona, porque o navegador só libera o GPS em HTTPS ou em `localhost`.
+
+**Pela internet (com HTTPS):** com o servidor ligado, abra outro terminal e crie um túnel:
+
+```
+cloudflared tunnel --url http://localhost:3000
+```
+
+Ele mostra um endereço `https://….trycloudflare.com` que qualquer pessoa pode abrir (o `ngrok http 3000`
+também serve). O notebook precisa ficar ligado com o `npm start` rodando, e o site fica público
+enquanto o túnel estiver aberto.
 
 ## Funcionalidades
 

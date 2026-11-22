@@ -11,11 +11,14 @@ const state = {
   pendingAction: null, // o que fazer assim que o login der certo (ex: abrir o Upload)
 };
 
-// Endereço da API. Se a página já está sendo servida pelo próprio
-// servidor do BIKO (porta 3000), usamos caminhos relativos ("" + "/api/...").
-// Se ela foi aberta por outro servidor (ex: Live Server, porta 5500),
-// apontamos para http://localhost:3000.
-const API_BASE = window.location.port === '3000' ? '' : 'http://localhost:3000';
+// Endereço da API. Normalmente a página é servida pelo próprio servidor do
+// BIKO — seja em localhost:3000, pelo IP do notebook na rede (192.168.x.x:3000)
+// ou por um túnel HTTPS (cloudflared/ngrok) — e aí usamos caminhos relativos
+// ("" + "/api/..."), que funcionam em qualquer endereço.
+// Só quando ela foi aberta pelo Live Server (portas 5500/5501) apontamos
+// para http://localhost:3000.
+const ABERTA_PELO_LIVE_SERVER = ['5500', '5501'].includes(window.location.port);
+const API_BASE = ABERTA_PELO_LIVE_SERVER ? 'http://localhost:3000' : '';
 
 const TAB_MAP = { "Página Inicial": "inicial", "Upload": "upload", "Feed": "feed", "Histórico": "historico" };
 const TAB_LABEL = { inicial: "Página Inicial", upload: "Upload", feed: "Feed", historico: "Histórico" };
