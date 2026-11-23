@@ -22,7 +22,7 @@ O BIKO conecta quem precisa de um serviço (**usuário**) a quem faz o serviço 
 | 2ª entrega — protótipo, planejamento e início da implementação | [documentos/2a_entrega_prototipo_e_planejamento.pdf](documentos/2a_entrega_prototipo_e_planejamento.pdf) |
 | 3ª entrega — desenvolvimento | [documentos/3a_entrega_desenvolvimento.pdf](documentos/3a_entrega_desenvolvimento.pdf) |
 | 4ª entrega — validação final do MVP | [documentos/4a_entrega_validacao_final.pdf](documentos/4a_entrega_validacao_final.pdf) |
-| Relatório de curricularização da extensão | [documentos/relatorio_curricularizacao_extensao.pdf](documentos/relatorio_curricularizacao_extensao.pdf) |
+| Relatório de curricularização da extensão | [documentos/relatorio_curricularizacao_extensao_MATHEUS_26009002.pdf](documentos/relatorio_curricularizacao_extensao_MATHEUS_26009002.pdf) |
 
 ## Como rodar
 
