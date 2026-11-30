@@ -132,6 +132,56 @@ function urlDaApi(caminho) {
   return caminho ? API_BASE + caminho : '';
 }
 
+/* ---------------- FOTOS NO GITHUB PAGES (ngrok gratuito) ---------------- */
+// No GitHub Pages as fotos vêm do notebook pelo ngrok. Um <img> comum não
+// consegue mandar o header que pula a página de aviso do ngrok, então ele
+// receberia essa página (HTML) no lugar da foto. Por isso, toda <img> que
+// aponta para o servidor é baixada com fetch (com o header) e mostrada a
+// partir de uma cópia local (endereço "blob:"). Fora do GitHub Pages nada muda.
+if (NO_GITHUB_PAGES) {
+  const fotosBaixadas = new Map(); // endereço da foto -> promessa do endereço local
+  const PIXEL_VAZIO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+  const baixarFoto = (url) => {
+    if (!fotosBaixadas.has(url)) {
+      const promessa = fetch(url, { headers: { 'ngrok-skip-browser-warning': '1' } })
+        .then((res) => {
+          if (!res.ok) throw new Error(`foto ${res.status}`);
+          return res.blob();
+        })
+        .then((blob) => URL.createObjectURL(blob));
+      promessa.catch(() => fotosBaixadas.delete(url)); // deu erro: tenta de novo da próxima vez
+      fotosBaixadas.set(url, promessa);
+    }
+    return fotosBaixadas.get(url);
+  };
+
+  const trocarFoto = (img) => {
+    const url = img.getAttribute('src');
+    if (!url || !url.startsWith(LINK_FIXO_SERVIDOR + '/')) return;
+    img.src = PIXEL_VAZIO; // evita o ícone de imagem quebrada enquanto baixa
+    baixarFoto(url)
+      .then((local) => { img.src = local; })
+      .catch(() => img.removeAttribute('src')); // sem servidor: fica só o texto alternativo
+  };
+
+  // Vigia a página: cada <img> nova (ou que mudou de src) passa pelo trocarFoto
+  new MutationObserver((mudancas) => {
+    for (const m of mudancas) {
+      if (m.type === 'attributes') {
+        if (m.target.tagName === 'IMG') trocarFoto(m.target);
+        continue;
+      }
+      for (const no of m.addedNodes) {
+        if (no.nodeType !== 1) continue; // só elementos (ignora textos)
+        if (no.tagName === 'IMG') trocarFoto(no);
+        no.querySelectorAll('img').forEach(trocarFoto);
+      }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  document.querySelectorAll('img').forEach(trocarFoto);
+}
+
 /* ----------------------- AVISOS NA TELA (4ª entrega) ----------------------- */
 // Mostra uma mensagem curta no canto da tela que some sozinha depois de
 // alguns segundos ("toast"). Substitui os alert(), que travavam a página

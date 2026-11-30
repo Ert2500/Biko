@@ -7,6 +7,7 @@ O BIKO conecta quem precisa de um serviço (**usuário**) a quem faz o serviço 
 **Professor:** Fernando Luiz de Almeida Silveira · **Turma:** 101 · **Grupo 02**
 
 **Site no GitHub Pages:** https://ert2500.github.io/Biko/ — as telas abrem sempre; cadastro, login, Feed e propostas usam o servidor que roda no notebook do grupo (pelo link fixo do ngrok) e só funcionam enquanto ele estiver ligado. Para rodar tudo no seu computador, veja "Como rodar".
+O Pages publica a branch `gh-pages`: depois de atualizar o `main`, envie também para ela (`git push origin main:gh-pages`).
 
 | Integrante | RA |
 |---|---|
