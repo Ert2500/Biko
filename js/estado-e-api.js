@@ -15,10 +15,16 @@ const state = {
 // BIKO — seja em localhost:3000, pelo IP do notebook na rede (192.168.x.x:3000)
 // ou por um túnel HTTPS (cloudflared/ngrok) — e aí usamos caminhos relativos
 // ("" + "/api/..."), que funcionam em qualquer endereço.
-// Só quando ela foi aberta pelo Live Server (portas 5500/5501) apontamos
+// Quando ela foi aberta pelo Live Server (portas 5500/5501), apontamos
 // para http://localhost:3000.
+// No GitHub Pages (*.github.io) o site é só estático: os dados vêm do
+// servidor que roda no notebook do grupo, pelo link fixo do ngrok
+// (ligado com o iniciar-biko.bat).
 const ABERTA_PELO_LIVE_SERVER = ['5500', '5501'].includes(window.location.port);
-const API_BASE = ABERTA_PELO_LIVE_SERVER ? 'http://localhost:3000' : '';
+const NO_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
+const LINK_FIXO_SERVIDOR = 'https://crewman-sponge-ethics.ngrok-free.dev';
+const API_BASE = NO_GITHUB_PAGES ? LINK_FIXO_SERVIDOR
+  : (ABERTA_PELO_LIVE_SERVER ? 'http://localhost:3000' : '');
 
 const TAB_MAP = { "Página Inicial": "inicial", "Upload": "upload", "Feed": "feed", "Histórico": "historico" };
 const TAB_LABEL = { inicial: "Página Inicial", upload: "Upload", feed: "Feed", historico: "Histórico" };
@@ -91,6 +97,8 @@ class ApiError extends Error {
 async function apiFetch(caminho, opcoes = {}) {
   const headers = { ...(opcoes.headers || {}) }; // copia headers extras, se vierem
   if (state.token) headers.Authorization = `Bearer ${state.token}`; // "crachá" de login
+  // No GitHub Pages a API passa pelo ngrok gratuito: este header pula a página de aviso dele
+  if (NO_GITHUB_PAGES) headers['ngrok-skip-browser-warning'] = '1';
 
   let body = opcoes.body; // ex: um FormData (com arquivos)
   if (opcoes.json !== undefined) {
@@ -105,7 +113,9 @@ async function apiFetch(caminho, opcoes = {}) {
     res = await fetch(API_BASE + caminho, { method: opcoes.method || 'GET', headers, body });
   } catch (_) {
     // fetch só "estoura" quando nem chegou ao servidor (offline, servidor desligado)
-    throw new ApiError(0, 'Não foi possível falar com o servidor. Ele está ligado? (rode "npm start" na pasta api)');
+    throw new ApiError(0, NO_GITHUB_PAGES
+      ? 'O servidor de dados do BIKO (no notebook do grupo) está desligado agora. As telas funcionam, mas cadastro, login, Feed e propostas precisam dele ligado.'
+      : 'Não foi possível falar com o servidor. Ele está ligado? (rode "npm start" na pasta api)');
   }
 
   let dados = null;
